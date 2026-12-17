@@ -1,0 +1,12 @@
+
+{
+  "name": "placement-prep-tracker-server",
+  "version": "1.0.0",
+  "description": "Placement Prep Tracker Backend",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  }
+}
