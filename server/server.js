@@ -6,6 +6,7 @@ import connectDB from './config/db.js'
 import authRoutes from './routes/authRoutes.js'
 import companyRoutes from './routes/companyRoutes.js'
 import errorHandler from './middleware/errorHandler.js'
+import questionRoutes from './routes/questionRoutes.js'
 
 dotenv.config()
 
@@ -16,6 +17,7 @@ app.use(cors())
 app.use(express.json())
 app.use('/api/auth', authRoutes)
 app.use('/api/companies', companyRoutes)
+app.use('/api', questionRoutes)
 app.use(errorHandler)
 
 // Database Connection
@@ -25,11 +27,6 @@ connectDB()
 app.get('/', (req, res) => {
     res.send('Placement Prep Tracker API is Running')
 })
-
-// API Routes
-// app.use('/api/auth', authRoutes)
-// app.use('/api/questions', questionRoutes)
-// app.use('/api/companies', companyRoutes)
 
 // Error Handler
 app.use((err, req, res, next) => {
