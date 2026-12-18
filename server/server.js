@@ -5,6 +5,7 @@ import dotenv from 'dotenv'
 import connectDB from './config/db.js'
 import authRoutes from './routes/authRoutes.js'
 import companyRoutes from './routes/companyRoutes.js'
+import errorHandler from './middleware/errorHandler.js'
 
 dotenv.config()
 
@@ -15,6 +16,7 @@ app.use(cors())
 app.use(express.json())
 app.use('/api/auth', authRoutes)
 app.use('/api/companies', companyRoutes)
+app.use(errorHandler)
 
 // Database Connection
 connectDB()
