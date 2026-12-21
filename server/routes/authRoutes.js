@@ -5,6 +5,9 @@ import auth from '../middleware/auth.js'
 
 const router = express.Router()
 
+router.get('/test', (req, res) => {
+    res.json({ message: 'Auth route is working!' })
+})
 // Register
 router.post('/register', register)
 
