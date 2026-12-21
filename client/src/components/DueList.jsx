@@ -3,77 +3,44 @@ import { Link } from 'react-router-dom'
 
 const DueList = ({ questions = [] }) => {
     return (
-        <div style={{
-            background: '#30283F',
-            padding: '22px',
-            borderRadius: '15px',
-            border: '1px solid rgba(184,160,232,0.15)'
-        }}>
-            <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '10px',
-                flexWrap: 'wrap'
-            }}>
-                <h3 style={{ color: '#E9E1F2', margin: 0 }}>
-                    Due for Revision
-                </h3>
+        <div className="aurora-panel">
+            <div className="panel-heading">
+                <div>
+                    <span className="panel-eyebrow">STAY CONSISTENT</span>
+                    <h3>Due for Revision</h3>
+                </div>
 
-                <Link to="/revise-today" style={{
-                    color: '#B8A0E8',
-                    fontSize: '12px',
-                    textDecoration: 'none'
-                }}>
-                    View all
+                <Link to="/revise-today" className="panel-action">
+                    View all →
                 </Link>
             </div>
 
             {questions.length === 0 ? (
-                <p style={{
-                    color: '#A99CB8',
-                    fontSize: '13px',
-                    marginTop: '22px'
-                }}>
-                    No questions are due for revision. Great work!
-                </p>
+                <div className="empty-state">
+                    <div className="empty-icon">✓</div>
+                    <p>You're all caught up!</p>
+                    <span>No questions are due for revision right now.</span>
+                </div>
             ) : (
-                <div style={{ marginTop: '18px' }}>
-                    {questions.slice(0, 5).map((question) => (
+                <div className="due-list">
+                    {questions.slice(0, 5).map((question, index) => (
                         <div
-                            key={question._id || question.id || question.title}
-                            style={{
-                                padding: '13px 0',
-                                borderBottom: '1px solid rgba(184,160,232,0.12)'
-                            }}
+                            className="due-item"
+                            key={question._id || question.id || index}
                         >
-                            <p style={{
-                                color: '#E9E1F2',
-                                fontSize: '14px',
-                                margin: '0 0 7px',
-                                fontWeight: '600'
-                            }}>
-                                {question.title}
-                            </p>
+                            <div className="due-number">
+                                {String(index + 1).padStart(2, '0')}
+                            </div>
 
-                            <div style={{
-                                display: 'flex',
-                                gap: '12px',
-                                flexWrap: 'wrap'
-                            }}>
-                                <span style={{
-                                    color: '#B8A0E8',
-                                    fontSize: '12px'
-                                }}>
-                                    {question.topic || 'General'}
-                                </span>
+                            <div className="due-info">
+                                <h4>{question.title}</h4>
 
-                                <span style={{
-                                    color: '#A8D8CB',
-                                    fontSize: '12px'
-                                }}>
-                                    {question.difficulty || 'Not specified'}
-                                </span>
+                                <div className="due-meta">
+                                    <span>{question.topic || 'General'}</span>
+                                    <span className={`difficulty-tag ${(question.difficulty || '').toLowerCase()}`}>
+                                        {question.difficulty || 'Not specified'}
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     ))}

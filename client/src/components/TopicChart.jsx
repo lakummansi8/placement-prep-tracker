@@ -1,75 +1,58 @@
 
 const TopicChart = ({ topics = [] }) => {
     return (
-        <div style={{
-            background: '#30283F',
-            padding: '22px',
-            borderRadius: '15px',
-            border: '1px solid rgba(184,160,232,0.15)'
-        }}>
-            <h3 style={{
-                color: '#E9E1F2',
-                margin: '0 0 22px'
-            }}>
-                Topic Strength
-            </h3>
+        <div className="aurora-panel">
+            <div className="panel-heading">
+                <div>
+                    <span className="panel-eyebrow">YOUR PERFORMANCE</span>
+                    <h3>Topic Strength</h3>
+                </div>
+            </div>
 
             {topics.length === 0 ? (
-                <p style={{
-                    color: '#A99CB8',
-                    fontSize: '13px'
-                }}>
-                    No topic statistics available yet.
-                </p>
+                <div className="empty-state">
+                    <div className="empty-icon">◎</div>
+                    <p>No topic data yet</p>
+                    <span>Solve questions to start tracking topic strength.</span>
+                </div>
             ) : (
-                topics.map((topic, index) => {
-                    const percentage = Math.max(
-                        0,
-                        Math.min(100, Number(topic.strength ?? topic.percentage ?? 0))
-                    )
+                <div className="topic-list">
+                    {topics.map((topic, index) => {
+                        const percentage = Math.max(
+                            0,
+                            Math.min(
+                                100,
+                                Number(
+                                    topic.strength ??
+                                    topic.percentage ??
+                                    0
+                                )
+                            )
+                        )
 
-                    return (
-                        <div key={topic._id || topic.topic || index}
-                            style={{ marginBottom: '20px' }}
-                        >
-                            <div style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                gap: '10px',
-                                marginBottom: '8px'
-                            }}>
-                                <span style={{
-                                    color: '#D8CDE8',
-                                    fontSize: '13px'
-                                }}>
-                                    {topic.topic || topic.name || 'Unknown topic'}
-                                </span>
+                        return (
+                            <div
+                                className="topic-item"
+                                key={topic._id || topic.topic || index}
+                            >
+                                <div className="topic-label-row">
+                                    <span>
+                                        {topic.topic || topic.name || 'Unknown topic'}
+                                    </span>
 
-                                <span style={{
-                                    color: '#B8A0E8',
-                                    fontSize: '12px'
-                                }}>
-                                    {percentage}%
-                                </span>
+                                    <strong>{percentage}%</strong>
+                                </div>
+
+                                <div className="topic-track">
+                                    <div
+                                        className="topic-progress"
+                                        style={{ width: `${percentage}%` }}
+                                    />
+                                </div>
                             </div>
-
-                            <div style={{
-                                width: '100%',
-                                height: '8px',
-                                background: '#453B55',
-                                borderRadius: '10px',
-                                overflow: 'hidden'
-                            }}>
-                                <div style={{
-                                    width: `${percentage}%`,
-                                    height: '100%',
-                                    background: 'linear-gradient(90deg, #B8A0E8, #A8D8CB)',
-                                    borderRadius: '10px'
-                                }} />
-                            </div>
-                        </div>
-                    )
-                })
+                        )
+                    })}
+                </div>
             )}
         </div>
     )

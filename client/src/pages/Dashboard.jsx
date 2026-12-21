@@ -109,131 +109,98 @@ const Dashboard = () => {
     }, [])
 
     const getDifficultyCount = (difficulty) => {
-        return questions.filter(
-            question =>
-                question.difficulty?.toLowerCase() === difficulty &&
-                !question.deleted
+        return questions.filter(question =>
+            question.difficulty?.toLowerCase() === difficulty
         ).length
     }
 
-    const totalSolved = questions.length
-
     if (loading) {
         return (
-            <div style={{
-                minHeight: '100vh',
-                background: '#211B32',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                color: '#B8A0E8',
-                fontSize: '16px'
-            }}>
-                Loading your dashboard...
+            <div className="aurora-loading">
+                <div className="loading-spinner"></div>
+                <p>Preparing your dashboard...</p>
             </div>
         )
     }
 
     return (
-        <div style={{
-            minHeight: '100vh',
-            background: '#211B32',
-            color: '#E9E1F2'
-        }}>
+        <div className="aurora-dashboard">
             <Navbar />
 
-            <main style={{
-                maxWidth: '1250px',
-                margin: '0 auto',
-                padding: '30px 5%'
-            }}>
-                <div style={{ marginBottom: '28px' }}>
-                    <p style={{
-                        color: '#B8A0E8',
-                        fontSize: '12px',
-                        letterSpacing: '1.5px',
-                        fontWeight: '700'
-                    }}>
-                        YOUR PLACEMENT JOURNEY
-                    </p>
+            <main className="dashboard-content">
 
-                    <h1 style={{
-                        fontSize: '28px',
-                        margin: '8px 0',
-                        color: '#F0EAF7'
-                    }}>
-                        Dashboard
-                    </h1>
+                <section className="dashboard-welcome">
+                    <div>
+                        <span className="dashboard-eyebrow">
+                            YOUR PLACEMENT JOURNEY
+                        </span>
 
-                    <p style={{
-                        color: '#A99CB8',
-                        fontSize: '14px'
-                    }}>
-                        Track your progress and stay ready for placements.
-                    </p>
-                </div>
+                        <h1>Dashboard</h1>
+
+                        <p>
+                            Your preparation, progress and upcoming opportunities
+                            in one place.
+                        </p>
+                    </div>
+
+                    <div className="dashboard-date">
+                        {new Date().toLocaleDateString('en-IN', {
+                            weekday: 'long',
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric'
+                        })}
+                    </div>
+                </section>
 
                 {error && (
-                    <div style={{
-                        background: 'rgba(213,165,203,0.12)',
-                        border: '1px solid rgba(213,165,203,0.35)',
-                        color: '#F0BBD7',
-                        padding: '15px',
-                        borderRadius: '10px',
-                        marginBottom: '22px'
-                    }}>
-                        {error}
+                    <div className="dashboard-error">
+                        <span>{error}</span>
+                        <button onClick={() => window.location.reload()}>
+                            Retry
+                        </button>
                     </div>
                 )}
 
-                <section style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-                    gap: '16px',
-                    marginBottom: '28px'
-                }}>
+                <section className="stats-grid">
                     <StatCard
-                        title="Total Solved"
-                        count={totalSolved}
+                        title="TOTAL SOLVED"
+                        count={questions.length}
                         color="#B8A0E8"
                         description="Questions completed"
                     />
 
                     <StatCard
-                        title="Easy"
+                        title="EASY QUESTIONS"
                         count={getDifficultyCount('easy')}
                         color="#A8D8CB"
-                        description="Easy questions solved"
+                        description="Easy level completed"
                     />
 
                     <StatCard
-                        title="Medium"
+                        title="MEDIUM QUESTIONS"
                         count={getDifficultyCount('medium')}
                         color="#B8C9F0"
-                        description="Medium questions solved"
+                        description="Medium level completed"
                     />
 
                     <StatCard
-                        title="Hard"
+                        title="HARD QUESTIONS"
                         count={getDifficultyCount('hard')}
                         color="#D5A5CB"
-                        description="Hard questions solved"
+                        description="Hard level completed"
                     />
                 </section>
 
-                <section style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 350px), 1fr))',
-                    gap: '20px',
-                    marginBottom: '20px'
-                }}>
+                <section className="dashboard-grid">
                     <DueList questions={dueQuestions} />
                     <TopicChart topics={topics} />
                 </section>
 
-                <section style={{ marginBottom: '20px' }}>
+                <section className="dashboard-bottom">
                     <DeadlineList companies={companies} />
                 </section>
+
             </main>
         </div>
     )

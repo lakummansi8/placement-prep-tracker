@@ -1,85 +1,79 @@
 
 const DeadlineList = ({ companies = [] }) => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
     const upcoming = companies
-        .filter(company =>
-            company.applyBy &&
-            new Date(company.applyBy).getTime() >= new Date().setHours(0, 0, 0, 0) &&
-            !['selected', 'rejected'].includes(company.status)
-        )
+        .filter(company => {
+            if (!company.applyBy) return false
+
+            const deadline = new Date(company.applyBy)
+            deadline.setHours(0, 0, 0, 0)
+
+            return (
+                deadline >= today &&
+                !['selected', 'rejected'].includes(company.status)
+            )
+        })
         .sort((a, b) =>
             new Date(a.applyBy) - new Date(b.applyBy)
         )
         .slice(0, 5)
 
     return (
-        <div style={{
-            background: '#30283F',
-            padding: '22px',
-            borderRadius: '15px',
-            border: '1px solid rgba(184,160,232,0.15)'
-        }}>
-            <h3 style={{
-                color: '#E9E1F2',
-                margin: '0 0 18px'
-            }}>
-                Upcoming Company Deadlines
-            </h3>
+        <div className="aurora-panel">
+            <div className="panel-heading">
+                <div>
+                    <span className="panel-eyebrow">WHAT'S NEXT</span>
+                    <h3>Company Deadlines</h3>
+                </div>
+
+                <span className="deadline-count">
+                    {upcoming.length} upcoming
+                </span>
+            </div>
 
             {upcoming.length === 0 ? (
-                <p style={{
-                    color: '#A99CB8',
-                    fontSize: '13px'
-                }}>
-                    No upcoming company deadlines.
-                </p>
+                <div className="empty-state">
+                    <div className="empty-icon">▣</div>
+                    <p>No upcoming deadlines</p>
+                    <span>Your upcoming company deadlines will appear here.</span>
+                </div>
             ) : (
-                upcoming.map(company => (
-                    <div
-                        key={company._id || company.id || company.name}
-                        style={{
-                            padding: '13px 0',
-                            borderBottom: '1px solid rgba(184,160,232,0.12)'
-                        }}
-                    >
-                        <div style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            gap: '10px',
-                            flexWrap: 'wrap'
-                        }}>
-                            <div>
-                                <p style={{
-                                    color: '#E9E1F2',
-                                    fontSize: '14px',
-                                    fontWeight: '600',
-                                    margin: '0 0 5px'
-                                }}>
-                                    {company.name}
-                                </p>
-
-                                <p style={{
-                                    color: '#A99CB8',
-                                    fontSize: '12px',
-                                    margin: 0
-                                }}>
-                                    {company.role || 'Placement opportunity'}
-                                </p>
+                <div className="deadline-list">
+                    {upcoming.map((company, index) => (
+                        <div
+                            className="deadline-item"
+                            key={company._id || company.id || index}
+                        >
+                            <div className="company-initial">
+                                {(company.name || 'C').charAt(0).toUpperCase()}
                             </div>
 
-                            <span style={{
-                                color: '#A8D8CB',
-                                fontSize: '12px',
-                                whiteSpace: 'nowrap'
-                            }}>
-                                {new Date(company.applyBy).toLocaleDateString()}
-                            </span>
+                            <div className="deadline-info">
+                                <h4>{company.name}</h4>
+                                <p>{company.role || 'Placement opportunity'}</p>
+                            </div>
+
+                            <div className="deadline-date">
+                                <strong>
+                                    {new Date(company.applyBy).toLocaleDateString(
+                                        'en-IN',
+                                        {
+                                            day: '2-digit',
+                                            month: 'short'
+                                        }
+                                    )}
+                                </strong>
+                                <span>{company.status || 'Preparing'}</span>
+                            </div>
                         </div>
-                    </div>
-                ))
+                    ))}
+                </div>
             )}
         </div>
     )
 }
 
 export default DeadlineList
+    
