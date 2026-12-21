@@ -2,9 +2,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-const AuthForm = ({ mode, onSubmit, loading, error }) => {
-
-    const isRegister = mode === 'register'
+const AuthForm = ({ onSubmit, loading, error }) => {
 
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
@@ -12,10 +10,6 @@ const AuthForm = ({ mode, onSubmit, loading, error }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault()
-
-        if (isRegister && !name.trim()) {
-            return
-        }
 
         onSubmit({
             name: name.trim(),
@@ -28,8 +22,8 @@ const AuthForm = ({ mode, onSubmit, loading, error }) => {
         width: '100%',
         padding: '13px 15px',
         border: '1px solid #E5DFED',
-        borderRadius: '11px',
-        background: '#F9F7FC',
+        borderRadius: '10px',
+        background: '#FAF9FC',
         color: '#30283F',
         fontSize: '14px',
         outline: 'none',
@@ -39,82 +33,61 @@ const AuthForm = ({ mode, onSubmit, loading, error }) => {
     const labelStyle = {
         display: 'block',
         marginBottom: '8px',
-        color: '#51465F',
         fontSize: '13px',
-        fontWeight: '600'
+        fontWeight: '600',
+        color: '#51465F'
     }
 
     return (
-
         <div style={{
             width: '100%',
-            maxWidth: '440px',
-            padding: '36px',
+            maxWidth: '430px',
+            padding: '35px',
             background: '#FFFFFF',
-            borderRadius: '22px',
-            boxShadow: '0 25px 70px rgba(12,8,25,0.25)',
+            borderRadius: '20px',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
             boxSizing: 'border-box'
         }}>
 
             <div style={{ marginBottom: '28px' }}>
 
-                <div style={{
-                    width: '45px',
-                    height: '45px',
-                    borderRadius: '13px',
-                    background: 'linear-gradient(135deg, #B8A0E8, #D5A5CB)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '22px',
-                    marginBottom: '20px'
-                }}>
-                    ✦
-                </div>
+               
 
                 <h1 style={{
                     color: '#211B32',
                     fontSize: '27px',
-                    margin: '0 0 9px',
-                    letterSpacing: '-0.7px'
+                    margin: '0 0 8px'
                 }}>
-                    {isRegister ? 'Create your account' : 'Welcome back'}
+                    Create Account
                 </h1>
 
                 <p style={{
                     color: '#898096',
                     fontSize: '14px',
-                    lineHeight: '1.6',
-                    margin: 0
+                    margin: 0,
+                    lineHeight: '1.6'
                 }}>
-                    {isRegister
-                        ? 'Start organising your placement preparation.'
-                        : 'Continue your placement preparation journey.'}
+                    Start tracking your placement preparation.
                 </p>
 
             </div>
 
             <form onSubmit={handleSubmit}>
 
-                {isRegister && (
-                    <div style={{ marginBottom: '18px' }}>
+                <div style={{ marginBottom: '18px' }}>
+                    <label style={labelStyle}>Full Name</label>
 
-                        <label style={labelStyle}>Full Name</label>
-
-                        <input
-                            type="text"
-                            placeholder="Enter your full name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            style={inputStyle}
-                            required
-                        />
-
-                    </div>
-                )}
+                    <input
+                        type="text"
+                        placeholder="Enter your full name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        style={inputStyle}
+                        required
+                    />
+                </div>
 
                 <div style={{ marginBottom: '18px' }}>
-
                     <label style={labelStyle}>Email Address</label>
 
                     <input
@@ -125,31 +98,28 @@ const AuthForm = ({ mode, onSubmit, loading, error }) => {
                         style={inputStyle}
                         required
                     />
-
                 </div>
 
-                <div style={{ marginBottom: '22px' }}>
-
+                <div style={{ marginBottom: '20px' }}>
                     <label style={labelStyle}>Password</label>
 
                     <input
                         type="password"
-                        placeholder="Enter your password"
+                        placeholder="Create a password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         style={inputStyle}
                         minLength="6"
                         required
                     />
-
                 </div>
 
                 {error && (
                     <div style={{
                         padding: '12px',
-                        borderRadius: '10px',
                         background: '#FFF0F3',
                         color: '#B74766',
+                        borderRadius: '9px',
                         fontSize: '13px',
                         marginBottom: '18px'
                     }}>
@@ -164,48 +134,37 @@ const AuthForm = ({ mode, onSubmit, loading, error }) => {
                         width: '100%',
                         padding: '14px',
                         border: 'none',
-                        borderRadius: '11px',
+                        borderRadius: '10px',
                         background: 'linear-gradient(110deg, #B8A0E8, #D5A5CB)',
                         color: '#211B32',
-                        fontSize: '14px',
                         fontWeight: '700',
+                        fontSize: '14px',
                         cursor: loading ? 'not-allowed' : 'pointer',
-                        opacity: loading ? 0.7 : 1,
-                        boxShadow: '0 7px 20px rgba(184,160,232,0.3)'
+                        opacity: loading ? 0.7 : 1
                     }}
                 >
-                    {loading
-                        ? 'Please wait...'
-                        : isRegister ? 'Create Account →' : 'Login →'}
+                    {loading ? 'Creating account...' : 'Create Account →'}
                 </button>
 
             </form>
 
-            <div style={{
-                height: '1px',
-                background: '#EEEAF3',
-                margin: '25px 0 20px'
-            }} />
-
             <p style={{
                 textAlign: 'center',
-                color: '#898096',
+                marginTop: '23px',
+                marginBottom: 0,
                 fontSize: '13px',
-                margin: 0
+                color: '#898096'
             }}>
-                {isRegister
-                    ? 'Already have an account? '
-                    : "Don't have an account? "}
-
+                Already have an account?{' '}
                 <Link
-                    to={isRegister ? '/login' : '/register'}
+                    to="/login"
                     style={{
                         color: '#9273C6',
                         fontWeight: '700',
                         textDecoration: 'none'
                     }}
                 >
-                    {isRegister ? 'Login' : 'Register'}
+                    Login
                 </Link>
             </p>
 

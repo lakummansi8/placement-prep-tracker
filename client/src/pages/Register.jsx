@@ -28,10 +28,10 @@ const Register = () => {
 
             navigate('/')
 
-        } catch (error) {
+        } catch (err) {
 
             setError(
-                error.response?.data?.message ||
+                err.response?.data?.message ||
                 'Registration failed. Please try again.'
             )
 
@@ -43,40 +43,38 @@ const Register = () => {
     }
 
     return (
-
         <div style={{
-            minHeight: '100vh',
-            width: '100%',
-            background: 'linear-gradient(135deg, #211B32, #30283F, #453650)',
+            minHeight: '97vh',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
             padding: '20px',
             boxSizing: 'border-box',
             position: 'relative',
-            overflow: 'hidden'
+            overflow: 'hidden',
+            background: 'linear-gradient(135deg, #211B32, #30283F, #453650)'
         }}>
 
             <div style={{
                 position: 'absolute',
-                width: '350px',
-                height: '350px',
+                width: '300px',
+                height: '300px',
                 borderRadius: '50%',
-                background: 'rgba(184,160,232,0.16)',
+                background: 'rgba(184,160,232,0.18)',
                 filter: 'blur(90px)',
                 top: '-100px',
-                left: '-100px'
+                left: '-80px'
             }} />
 
             <div style={{
                 position: 'absolute',
-                width: '350px',
-                height: '350px',
+                width: '300px',
+                height: '300px',
                 borderRadius: '50%',
-                background: 'rgba(213,165,203,0.14)',
+                background: 'rgba(213,165,203,0.16)',
                 filter: 'blur(90px)',
-                bottom: '-120px',
-                right: '-100px'
+                bottom: '-100px',
+                right: '-80px'
             }} />
 
             <div style={{
@@ -88,7 +86,6 @@ const Register = () => {
             }}>
 
                 <AuthForm
-                    mode="register"
                     onSubmit={handleRegister}
                     loading={loading}
                     error={error}
