@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-const AuthForm = ({ onSubmit, loading, error }) => {
+const AuthForm = ({ onSubmit, loading, error, mode = 'register' }) => {
+    const isLogin = mode === 'login'
 
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
@@ -10,6 +11,10 @@ const AuthForm = ({ onSubmit, loading, error }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault()
+
+        if (!email.trim() || !password || (!isLogin && !name.trim())) {
+            return
+        }
 
         onSubmit({
             name: name.trim(),
@@ -50,15 +55,22 @@ const AuthForm = ({ onSubmit, loading, error }) => {
         }}>
 
             <div style={{ marginBottom: '28px' }}>
-
-               
+                <p style={{
+                    color: '#9273C6',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    letterSpacing: '1.5px',
+                    marginBottom: '10px'
+                }}>
+                    PLACEMENT PREP TRACKER
+                </p>
 
                 <h1 style={{
                     color: '#211B32',
                     fontSize: '27px',
                     margin: '0 0 8px'
                 }}>
-                    Create Account
+                    {isLogin ? 'Welcome Back' : 'Create Account'}
                 </h1>
 
                 <p style={{
@@ -67,29 +79,30 @@ const AuthForm = ({ onSubmit, loading, error }) => {
                     margin: 0,
                     lineHeight: '1.6'
                 }}>
-                    Start tracking your placement preparation.
+                    {isLogin
+                        ? 'Login to continue your placement preparation.'
+                        : 'Start tracking your placement preparation.'}
                 </p>
-
             </div>
 
             <form onSubmit={handleSubmit}>
 
-                <div style={{ marginBottom: '18px' }}>
-                    <label style={labelStyle}>Full Name</label>
-
-                    <input
-                        type="text"
-                        placeholder="Enter your full name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        style={inputStyle}
-                        required
-                    />
-                </div>
+                {!isLogin && (
+                    <div style={{ marginBottom: '18px' }}>
+                        <label style={labelStyle}>Full Name</label>
+                        <input
+                            type="text"
+                            placeholder="Enter your full name"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            style={inputStyle}
+                            required
+                        />
+                    </div>
+                )}
 
                 <div style={{ marginBottom: '18px' }}>
                     <label style={labelStyle}>Email Address</label>
-
                     <input
                         type="email"
                         placeholder="Enter your email"
@@ -102,10 +115,9 @@ const AuthForm = ({ onSubmit, loading, error }) => {
 
                 <div style={{ marginBottom: '20px' }}>
                     <label style={labelStyle}>Password</label>
-
                     <input
                         type="password"
-                        placeholder="Create a password"
+                        placeholder="Enter your password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         style={inputStyle}
@@ -143,7 +155,11 @@ const AuthForm = ({ onSubmit, loading, error }) => {
                         opacity: loading ? 0.7 : 1
                     }}
                 >
-                    {loading ? 'Creating account...' : 'Create Account →'}
+                    {loading
+                        ? 'Please wait...'
+                        : isLogin
+                            ? 'Login to Account →'
+                            : 'Create Account →'}
                 </button>
 
             </form>
@@ -155,16 +171,19 @@ const AuthForm = ({ onSubmit, loading, error }) => {
                 fontSize: '13px',
                 color: '#898096'
             }}>
-                Already have an account?{' '}
+                {isLogin
+                    ? "Don't have an account? "
+                    : 'Already have an account? '}
+
                 <Link
-                    to="/login"
+                    to={isLogin ? '/register' : '/login'}
                     style={{
                         color: '#9273C6',
                         fontWeight: '700',
                         textDecoration: 'none'
                     }}
                 >
-                    Login
+                    {isLogin ? 'Register' : 'Login'}
                 </Link>
             </p>
 

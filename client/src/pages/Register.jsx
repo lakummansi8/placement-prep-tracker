@@ -6,7 +6,6 @@ import AuthForm from '../components/AuthForm'
 import { useAuth } from '../context/AuthContext'
 
 const Register = () => {
-
     const { register } = useAuth()
     const navigate = useNavigate()
 
@@ -14,37 +13,41 @@ const Register = () => {
     const [error, setError] = useState('')
 
     const handleRegister = async (formData) => {
-
         setError('')
+
+        if (
+            !formData.name.trim() ||
+            !formData.email.trim() ||
+            !formData.password
+        ) {
+            setError('Please fill in all the fields.')
+            return
+        }
+
         setLoading(true)
 
         try {
-
             await register(
-                formData.name,
-                formData.email,
+                formData.name.trim(),
+                formData.email.trim(),
                 formData.password
             )
 
             navigate('/')
 
         } catch (err) {
-
             setError(
                 err.response?.data?.message ||
                 'Registration failed. Please try again.'
             )
-
         } finally {
-
             setLoading(false)
-
         }
     }
 
     return (
         <div style={{
-            minHeight: '97vh',
+            minHeight: '100vh',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
@@ -54,7 +57,6 @@ const Register = () => {
             overflow: 'hidden',
             background: 'linear-gradient(135deg, #211B32, #30283F, #453650)'
         }}>
-
             <div style={{
                 position: 'absolute',
                 width: '300px',
@@ -84,15 +86,13 @@ const Register = () => {
                 position: 'relative',
                 zIndex: 1
             }}>
-
                 <AuthForm
+                    mode="register"
                     onSubmit={handleRegister}
                     loading={loading}
                     error={error}
                 />
-
             </div>
-
         </div>
     )
 }
