@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+
 import API from '../api/axios'
 import Navbar from '../components/Navbar'
 import CompanyCard from '../components/CompanyCard'
@@ -76,14 +78,18 @@ function Companies() {
 
             if (editingId) {
                 await API.put(`/companies/${editingId}`, data)
+                toast.success('Company updated successfully!')
             } else {
                 await API.post('/companies', data)
+                toast.success('Company added successfully!')
             }
 
             resetForm()
             await fetchCompanies()
         } catch (err) {
-            setError(err.response?.data?.message || 'Failed to save company.')
+            const message = err.response?.data?.message || 'Failed to save company.'
+            setError(message)
+            toast.error(message)
         } finally {
             setSaving(false)
         }
@@ -104,15 +110,89 @@ function Companies() {
         window.scrollTo({ top: 0, behavior: 'smooth' })
     }
 
-    const handleDelete = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this company?')) return
+    const handleDelete = (id) => {
+        toast.custom((t) => (
+            <div
+                style={{
+                    width: '320px',
+                    padding: '18px',
+                    background: '#30283F',
+                    border: '1px solid rgba(213,165,203,0.35)',
+                    borderRadius: '14px',
+                    boxShadow: '0 12px 35px rgba(0,0,0,0.35)',
+                    color: '#F0EAF7'
+                }}
+            >
+                <h3 style={{
+                    margin: '0 0 8px',
+                    fontSize: '16px',
+                    color: '#F0EAF7'
+                }}>
+                    Delete company?
+                </h3>
 
-        try {
-            await API.delete(`/companies/${id}`)
-            await fetchCompanies()
-        } catch (err) {
-            setError(err.response?.data?.message || 'Failed to delete company.')
-        }
+                <p style={{
+                    margin: '0 0 18px',
+                    fontSize: '13px',
+                    lineHeight: 1.5,
+                    color: '#BDB0D0'
+                }}>
+                    Are you sure you want to delete this company? This action cannot be undone.
+                </p>
+
+                <div style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    gap: '9px'
+                }}>
+                    <button
+                        onClick={() => toast.dismiss(t.id)}
+                        style={{
+                            padding: '8px 13px',
+                            borderRadius: '8px',
+                            border: '1px solid rgba(184,160,232,0.3)',
+                            background: 'transparent',
+                            color: '#D8C8F2',
+                            cursor: 'pointer',
+                            fontWeight: '600'
+                        }}
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        onClick={async () => {
+                            toast.dismiss(t.id)
+
+                            try {
+                                await API.delete(`/companies/${id}`)
+                                toast.success('Company deleted successfully!')
+                                await fetchCompanies()
+                            } catch (err) {
+                                toast.error(
+                                    err.response?.data?.message ||
+                                    'Failed to delete company.'
+                                )
+                            }
+                        }}
+                        style={{
+                            padding: '8px 13px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            background: '#D5A5CB',
+                            color: '#211B32',
+                            cursor: 'pointer',
+                            fontWeight: '700'
+                        }}
+                    >
+                        Yes, Delete
+                    </button>
+                </div>
+            </div>
+        ), {
+            duration: Infinity,
+            position: 'top-center'
+        })
     }
 
     const inputStyle = {
@@ -387,16 +467,16 @@ function Companies() {
                                 gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
                                 gap: '16px'
                             }}>
-                               <div className="companies-grid">
-    {companies.map(company => (
-        <CompanyCard
-            key={company._id}
-            company={company}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-        />
-    ))}
-</div>
+                                <div className="companies-grid">
+                                    {companies.map(company => (
+                                        <CompanyCard
+                                            key={company._id}
+                                            company={company}
+                                            onEdit={handleEdit}
+                                            onDelete={handleDelete}
+                                        />
+                                    ))}
+                                </div>
                             </div>
                         )}
 
