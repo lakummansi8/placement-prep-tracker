@@ -1,10 +1,14 @@
 
 /* =====================================
-   AURORA WORKSPACE DASHBOARD
+   GLOBAL STYLES
 ===================================== */
 
 * {
     box-sizing: border-box;
+}
+
+html {
+    cursor: default;
 }
 
 body {
@@ -12,6 +16,32 @@ body {
     font-family: 'Inter', 'Segoe UI', sans-serif;
     background: #211B32;
     color: #F0EAF7;
+    cursor: default;
+}
+
+#root {
+    min-height: 100vh;
+}
+
+button,
+a,
+[role="button"] {
+    cursor: pointer;
+}
+
+input,
+textarea {
+    cursor: text;
+}
+
+select {
+    cursor: pointer;
+}
+
+/* Normal text should not show a hand pointer */
+h1, h2, h3, h4, h5, h6,
+p, span, label, div {
+    cursor: inherit;
 }
 
 .aurora-dashboard {
@@ -23,137 +53,230 @@ body {
 }
 
 /* =====================================
-   FIXED NAVBAR
+   LEFT SIDEBAR
 ===================================== */
 
-.aurora-navbar {
+.aurora-sidebar {
+    width: 260px;
+    height: 100vh;
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 76px;
-    z-index: 1000;
-    background: rgba(33, 27, 50, 0.94);
-    backdrop-filter: blur(18px);
-    border-bottom: 1px solid rgba(184, 160, 232, 0.18);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 18px 20px;
+    background: linear-gradient(180deg, #211B32, #292139);
+    border-right: 1px solid rgba(184, 160, 232, 0.16);
+    box-shadow: 8px 0 35px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s ease;
 }
 
-.aurora-nav-inner {
-    width: 100%;
-    max-width: 1500px;
-    height: 100%;
-    margin: auto;
-    padding: 0 4%;
+.aurora-sidebar-brand {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-}
-
-.aurora-brand {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    color: #F0EAF7;
-    font-size: 19px;
-    font-weight: 750;
+    gap: 12px;
+    padding: 5px 8px;
+    margin-bottom: 48px;
+    color: #F1ECF8;
+    font-size: 20px;
+    font-weight: 700;
     text-decoration: none;
-    white-space: nowrap;
 }
 
 .brand-mark {
-    width: 37px;
-    height: 37px;
-    border-radius: 11px;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #B8A0E8, #D5A5CB);
     color: #211B32;
     font-size: 20px;
     font-weight: 800;
-    background: linear-gradient(135deg, #B8A0E8, #D5A5CB);
-    box-shadow: 0 0 18px rgba(184, 160, 232, 0.3);
+    box-shadow: 0 4px 18px rgba(184, 160, 232, 0.25);
 }
 
-.aurora-nav-links {
+.aurora-sidebar-label {
+    padding: 0 12px;
+    margin-bottom: 14px;
+    color: #9387A7;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.aurora-sidebar-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.aurora-sidebar-link {
+    min-height: 48px;
     display: flex;
     align-items: center;
-    gap: 7px;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.aurora-nav-links::-webkit-scrollbar {
-    display: none;
-}
-
-.aurora-nav-link {
-    padding: 11px 13px;
-    border-radius: 9px;
-    color: #C5B9D0;
+    gap: 14px;
+    padding: 0 13px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: #BEB3CE;
+    font-size: 14px;
+    font-weight: 500;
     text-decoration: none;
-    font-size: 15px;
-    font-weight: 550;
-    white-space: nowrap;
-    transition: 0.25s ease;
+    transition: all 0.25s ease;
 }
 
-.aurora-nav-link:hover {
-    color: #FFFFFF;
-    background: rgba(184, 160, 232, 0.1);
+.aurora-sidebar-link:hover {
+    background: rgba(184, 160, 232, 0.10);
+    color: #F1ECF8;
+    transform: translateX(3px);
 }
 
-.aurora-nav-link.active {
-    color: #E9DEFF;
-    background: rgba(184, 160, 232, 0.17);
-    box-shadow: inset 0 0 0 1px rgba(184, 160, 232, 0.16);
+.aurora-sidebar-link.active {
+    color: #F1ECF8;
+    background: linear-gradient(
+        100deg,
+        rgba(184, 160, 232, 0.23),
+        rgba(213, 165, 203, 0.10)
+    );
+    border-color: rgba(184, 160, 232, 0.22);
+    box-shadow: inset 3px 0 #B8A0E8;
 }
 
-.aurora-nav-user {
+.aurora-sidebar-icon {
+    width: 23px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #B8A0E8;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.aurora-sidebar-link.active .aurora-sidebar-icon {
+    color: #D5A5CB;
+}
+
+.aurora-add-indicator {
+    margin-left: auto;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: rgba(184, 160, 232, 0.15);
+    color: #D5C4F5;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* =====================================
+   SIDEBAR PROFILE AND LOGOUT
+===================================== */
+
+.aurora-sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid rgba(184, 160, 232, 0.15);
+}
+
+.aurora-profile {
     display: flex;
     align-items: center;
-    gap: 11px;
-    flex-shrink: 0;
+    gap: 12px;
+    padding: 10px 5px 17px;
 }
 
 .user-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: 12px;
     background: linear-gradient(135deg, #B8A0E8, #D5A5CB);
     color: #211B32;
-    font-size: 15px;
-    font-weight: 750;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.aurora-profile-details {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .aurora-user-name {
-    color: #D8CDE8;
+    color: #F1ECF8;
     font-size: 14px;
     font-weight: 600;
-    max-width: 110px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.aurora-logout {
-    padding: 9px 15px;
-    border-radius: 9px;
-    border: 1px solid rgba(213, 165, 203, 0.3);
-    background: rgba(213, 165, 203, 0.1);
-    color: #E4B8D8;
+.aurora-user-role {
+    color: #9387A7;
+    font-size: 11px;
+}
+
+.aurora-sidebar-logout {
+    width: 100%;
+    min-height: 43px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 13px;
+    border: 1px solid rgba(213, 165, 203, 0.15);
+    border-radius: 10px;
+    background: rgba(213, 165, 203, 0.07);
+    color: #D5A5CB;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: 0.2s ease;
 }
 
-.aurora-logout:hover {
-    background: rgba(213, 165, 203, 0.22);
+.aurora-sidebar-logout:hover {
+    background: rgba(213, 165, 203, 0.16);
+    border-color: rgba(213, 165, 203, 0.35);
+}
+
+.aurora-sidebar-logout span {
+    font-size: 20px;
+}
+
+/* =====================================
+   MOBILE TOPBAR
+===================================== */
+
+.aurora-mobile-topbar {
+    display: none;
+}
+
+.aurora-sidebar-backdrop {
+    display: none;
+}
+
+.aurora-menu-toggle {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(184, 160, 232, 0.22);
+    border-radius: 10px;
+    background: rgba(184, 160, 232, 0.12);
+    color: #E6DDF5;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+body:has(.aurora-sidebar) {
+    padding-left: 260px;
 }
 
 /* =====================================
@@ -163,7 +286,7 @@ body {
 .dashboard-content {
     max-width: 1500px;
     margin: auto;
-    padding: 112px 4% 45px;
+    padding: 35px 4% 45px;
 }
 
 .dashboard-welcome {
@@ -637,58 +760,86 @@ body {
 }
 
 /* =====================================
-   RESPONSIVE DESIGN
+   TABLET RESPONSIVENESS
 ===================================== */
 
 @media (max-width: 1100px) {
-    .aurora-nav-inner {
-        gap: 12px;
-        padding: 0 2%;
-    }
-
-    .aurora-nav-link {
-        padding: 10px 9px;
-        font-size: 14px;
-    }
-
-    .aurora-brand {
-        font-size: 16px;
-    }
-
     .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 760px) {
-    .aurora-navbar {
-        height: auto;
-        min-height: 76px;
+/* =====================================
+   MOBILE RESPONSIVENESS
+===================================== */
+
+@media (max-width: 900px) {
+
+    body:has(.aurora-sidebar) {
+        padding-left: 0;
     }
 
-    .aurora-nav-inner {
-        min-height: 76px;
-        padding: 12px 4%;
-        flex-wrap: wrap;
-        justify-content: space-between;
+    .aurora-sidebar {
+        width: 275px;
+        max-width: 85vw;
+        transform: translateX(-105%);
     }
 
-    .aurora-nav-links {
-        order: 3;
+    .aurora-sidebar.sidebar-open {
+        transform: translateX(0);
+    }
+
+    .aurora-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
         width: 100%;
-        padding: 4px 0 8px;
+        height: 100%;
+        padding: 0;
+        border: none;
+        background: rgba(10, 7, 18, 0.65);
+        backdrop-filter: blur(3px);
     }
 
-    .aurora-nav-user {
-        gap: 7px;
+    .aurora-mobile-topbar {
+        height: 64px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 999;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 0 20px;
+        background: rgba(33, 27, 50, 0.96);
+        border-bottom: 1px solid rgba(184, 160, 232, 0.16);
+        backdrop-filter: blur(15px);
     }
 
-    .aurora-user-name {
-        display: none;
+    .aurora-mobile-topbar .aurora-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #F1ECF8;
+        font-size: 17px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .aurora-mobile-topbar .brand-mark {
+        width: 34px;
+        height: 34px;
+        font-size: 18px;
+    }
+
+    .aurora-sidebar-brand {
+        margin-bottom: 42px;
     }
 
     .dashboard-content {
-        padding: 145px 5% 30px;
+        padding: 90px 5% 30px;
     }
 
     .dashboard-welcome {
@@ -705,24 +856,22 @@ body {
     }
 }
 
+/* =====================================
+   SMALL MOBILE SCREENS
+===================================== */
+
 @media (max-width: 480px) {
-    .aurora-brand {
+
+    .aurora-mobile-topbar {
+        padding: 0 14px;
+    }
+
+    .aurora-mobile-topbar .aurora-brand {
         font-size: 15px;
     }
 
-    .brand-mark {
-        width: 32px;
-        height: 32px;
-    }
-
-    .aurora-nav-link {
-        font-size: 13px;
-        padding: 9px 10px;
-    }
-
-    .aurora-logout {
-        font-size: 12px;
-        padding: 8px 10px;
+    .aurora-sidebar {
+        padding: 23px 15px 18px;
     }
 
     .stats-grid {

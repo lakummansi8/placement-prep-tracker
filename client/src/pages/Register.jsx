@@ -1,40 +1,33 @@
 
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-
-import AuthForm from '../components/AuthForm'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-const Register = () => {
+function Register() {
     const { register } = useAuth()
     const navigate = useNavigate()
 
-    const [loading, setLoading] = useState(false)
+    const [name, setName] = useState('')
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
     const [error, setError] = useState('')
+    const [loading, setLoading] = useState(false)
 
-    const handleRegister = async (formData) => {
+    const handleSubmit = async (e) => {
+        e.preventDefault()
         setError('')
 
-        if (
-            !formData.name.trim() ||
-            !formData.email.trim() ||
-            !formData.password
-        ) {
-            setError('Please fill in all the fields.')
+        if (!name.trim() || !email.trim() || !password.trim()) {
+            setError('Please fill in all fields.')
             return
         }
 
-        setLoading(true)
-
         try {
-            await register(
-                formData.name.trim(),
-                formData.email.trim(),
-                formData.password
-            )
+            setLoading(true)
+
+            await register(name.trim(), email.trim(), password)
 
             navigate('/')
-
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -46,52 +39,111 @@ const Register = () => {
     }
 
     return (
-        <div style={{
-            minHeight: '100vh',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: '20px',
-            boxSizing: 'border-box',
-            position: 'relative',
-            overflow: 'hidden',
-            background: 'linear-gradient(135deg, #211B32, #30283F, #453650)'
-        }}>
+        <div className="aurora-dashboard">
             <div style={{
-                position: 'absolute',
-                width: '300px',
-                height: '300px',
-                borderRadius: '50%',
-                background: 'rgba(184,160,232,0.18)',
-                filter: 'blur(90px)',
-                top: '-100px',
-                left: '-80px'
-            }} />
-
-            <div style={{
-                position: 'absolute',
-                width: '300px',
-                height: '300px',
-                borderRadius: '50%',
-                background: 'rgba(213,165,203,0.16)',
-                filter: 'blur(90px)',
-                bottom: '-100px',
-                right: '-80px'
-            }} />
-
-            <div style={{
-                width: '100%',
+                minHeight: '100vh',
                 display: 'flex',
                 justifyContent: 'center',
-                position: 'relative',
-                zIndex: 1
+                alignItems: 'center',
+                padding: '25px'
             }}>
-                <AuthForm
-                    mode="register"
-                    onSubmit={handleRegister}
-                    loading={loading}
-                    error={error}
-                />
+                <div className="aurora-panel" style={{
+                    width: '100%',
+                    maxWidth: '460px',
+                    padding: '35px'
+                }}>
+                    <div style={{
+                        textAlign: 'center',
+                        marginBottom: '28px'
+                    }}>
+                        <div className="brand-mark" style={{
+                            margin: '0 auto 18px'
+                        }}>
+                            P
+                        </div>
+
+                        <p className="dashboard-eyebrow">
+                            START YOUR JOURNEY
+                        </p>
+
+                        <h1 style={{
+                            color: '#F1ECF8',
+                            fontSize: '28px',
+                            margin: '10px 0'
+                        }}>
+                            Create Account
+                        </h1>
+
+                        <p style={{ color: '#B8ADC9', fontSize: '14px' }}>
+                            Organize your placement preparation in one place.
+                        </p>
+                    </div>
+
+                    <form onSubmit={handleSubmit}>
+                        <div style={{ marginBottom: '18px' }}>
+                            <label>Name</label>
+                            <input
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="Enter your name"
+                                required
+                                style={{ width: '100%', marginTop: '8px' }}
+                            />
+                        </div>
+
+                        <div style={{ marginBottom: '18px' }}>
+                            <label>Email</label>
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="Enter your email"
+                                required
+                                style={{ width: '100%', marginTop: '8px' }}
+                            />
+                        </div>
+
+                        <div style={{ marginBottom: '18px' }}>
+                            <label>Password</label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="Create a password"
+                                required
+                                style={{ width: '100%', marginTop: '8px' }}
+                            />
+                        </div>
+
+                        {error && (
+                            <p className="dashboard-error">{error}</p>
+                        )}
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            style={{ width: '100%', marginTop: '12px' }}
+                        >
+                            {loading ? 'Creating Account...' : 'Create Account'}
+                        </button>
+                    </form>
+
+                    <p style={{
+                        textAlign: 'center',
+                        color: '#B8ADC9',
+                        fontSize: '14px',
+                        marginTop: '22px'
+                    }}>
+                        Already have an account?{' '}
+                        <Link to="/login" style={{
+                            color: '#C9B5F2',
+                            fontWeight: '600'
+                        }}>
+                            Login
+                        </Link>
+                    </p>
+                </div>
             </div>
         </div>
     )

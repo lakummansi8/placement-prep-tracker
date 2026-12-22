@@ -31,11 +31,12 @@ export const getQuestions = async (req, res) => {
 
 
 // 2. Add a new question
+
 export const addQuestion = async (req, res) => {
     try {
-        const { title, link, topic, difficulty, solvedOn, notes } = req.body
+        const { title, link, topic, difficulty, notes } = req.body
 
-        if (!title || !topic || !difficulty || !solvedOn) {
+        if (!title || !topic || !difficulty) {
             return res.status(400).json({
                 message: 'Please fill all required fields'
             })
@@ -47,6 +48,8 @@ export const addQuestion = async (req, res) => {
             })
         }
 
+        const solvedOn = new Date()
+
         const question = await Question.create({
             userId: req.user.id,
             title,
@@ -56,15 +59,17 @@ export const addQuestion = async (req, res) => {
             solvedOn,
             notes,
             revisions: [],
-            nextRevision: new Date(new Date(solvedOn).setDate(new Date(solvedOn).getDate() + 3))
+            nextRevision: new Date(
+                solvedOn.getTime() + 3 * 24 * 60 * 60 * 1000
+            )
         })
 
         res.status(201).json({
             message: 'Question added successfully',
             question
         })
-    }
-    catch (error) {
+
+    } catch (error) {
         res.status(500).json({
             message: error.message
         })

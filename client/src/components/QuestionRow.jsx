@@ -1,0 +1,124 @@
+
+const QuestionRow = ({ question }) => {
+
+    const difficultyColors = {
+        easy: {
+            color: '#A8D8CB',
+            background: 'rgba(168,216,203,0.12)'
+        },
+        medium: {
+            color: '#B8C9F0',
+            background: 'rgba(184,201,240,0.12)'
+        },
+        hard: {
+            color: '#D5A5CB',
+            background: 'rgba(213,165,203,0.12)'
+        }
+    }
+
+    const difficulty = question.difficulty?.toLowerCase() || 'easy'
+
+    const difficultyStyle =
+        difficultyColors[difficulty] || difficultyColors.easy
+
+    const formattedDate = question.solvedOn
+        ? new Date(question.solvedOn).toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        })
+        : 'Not available'
+
+    return (
+        <div style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '16px',
+            padding: '20px',
+            background: 'rgba(48,40,63,0.75)',
+            border: '1px solid rgba(184,160,232,0.15)',
+            borderRadius: '14px',
+            transition: 'border-color 0.2s ease'
+        }}>
+
+            <div style={{
+                flex: '1 1 200px',
+                minWidth: 0
+            }}>
+
+                <h3 style={{
+                    color: '#F1ECF8',
+                    fontSize: '16px',
+                    fontWeight: '600',
+                    margin: '0 0 10px',
+                    overflowWrap: 'anywhere'
+                }}>
+                    {question.title}
+                </h3>
+
+                <p style={{
+                    color: '#B8A0E8',
+                    fontSize: '13px',
+                    margin: '0 0 8px'
+                }}>
+                    Topic: {question.topic || 'Not specified'}
+                </p>
+
+                <p style={{
+                    color: '#AFA4BE',
+                    fontSize: '13px',
+                    margin: 0
+                }}>
+                    Solved on: {formattedDate}
+                </p>
+
+            </div>
+
+            <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '12px'
+            }}>
+
+                <span style={{
+                    color: difficultyStyle.color,
+                    background: difficultyStyle.background,
+                    padding: '7px 13px',
+                    borderRadius: '20px',
+                    fontSize: '12px',
+                    fontWeight: '600',
+                    textTransform: 'capitalize'
+                }}>
+                    {difficulty}
+                </span>
+
+                {question.link && (
+                    <a
+                        href={question.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                            textDecoration: 'none',
+                            color: '#B8A0E8',
+                            fontSize: '14px',
+                            fontWeight: '600',
+                            padding: '9px 14px',
+                            border: '1px solid rgba(184,160,232,0.3)',
+                            borderRadius: '9px',
+                            whiteSpace: 'nowrap'
+                        }}
+                    >
+                        Open Question ↗
+                    </a>
+                )}
+
+            </div>
+
+        </div>
+    )
+}
+
+export default QuestionRow
