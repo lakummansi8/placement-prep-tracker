@@ -1,6 +1,14 @@
 
 import Question from '../models/Question.js'
 
+// Helper function to add days to a date
+const addDays = (date, days) => {
+    const result = new Date(date)
+    result.setDate(result.getDate() + days)
+    return result
+}
+
+
 // 1. Get all questions
 export const getQuestions = async (req, res) => {
     try {
@@ -21,8 +29,8 @@ export const getQuestions = async (req, res) => {
         res.status(200).json({
             questions
         })
-    }
-    catch (error) {
+
+    } catch (error) {
         res.status(500).json({
             message: error.message
         })
@@ -31,7 +39,6 @@ export const getQuestions = async (req, res) => {
 
 
 // 2. Add a new question
-
 export const addQuestion = async (req, res) => {
     try {
         const { title, link, topic, difficulty, notes } = req.body
@@ -59,9 +66,7 @@ export const addQuestion = async (req, res) => {
             solvedOn,
             notes,
             revisions: [],
-            nextRevision: new Date(
-                solvedOn.getTime() + 3 * 24 * 60 * 60 * 1000
-            )
+            nextRevision: addDays(solvedOn, 3)
         })
 
         res.status(201).json({
@@ -104,6 +109,7 @@ export const updateQuestion = async (req, res) => {
                     message: 'Invalid difficulty'
                 })
             }
+
             question.difficulty = difficulty.toLowerCase()
         }
 
@@ -113,7 +119,12 @@ export const updateQuestion = async (req, res) => {
                     message: 'Invalid solved date'
                 })
             }
+
             question.solvedOn = solvedOn
+
+            if (question.revisions.length === 0) {
+                question.nextRevision = addDays(new Date(solvedOn), 3)
+            }
         }
 
         await question.save()
@@ -122,8 +133,8 @@ export const updateQuestion = async (req, res) => {
             message: 'Question updated successfully',
             question
         })
-    }
-    catch (error) {
+
+    } catch (error) {
         res.status(500).json({
             message: error.message
         })
@@ -150,8 +161,8 @@ export const deleteQuestion = async (req, res) => {
         res.status(200).json({
             message: 'Question deleted successfully'
         })
-    }
-    catch (error) {
+
+    } catch (error) {
         res.status(500).json({
             message: error.message
         })
@@ -173,8 +184,8 @@ export const getDueQuestions = async (req, res) => {
         res.status(200).json({
             questions
         })
-    }
-    catch (error) {
+
+    } catch (error) {
         res.status(500).json({
             message: error.message
         })
@@ -196,19 +207,15 @@ export const reviseQuestion = async (req, res) => {
             })
         }
 
-        question.revisions.push(new Date())
+        const revisedOn = new Date()
 
-        if (question.revisions.length === 1) {
-            question.nextRevision = new Date(question.solvedOn)
-            question.nextRevision.setDate(question.solvedOn.getDate() + 7)
-        }
-        else if (question.revisions.length === 2) {
-            question.nextRevision = new Date(question.solvedOn)
-            question.nextRevision.setDate(question.solvedOn.getDate() + 15)
-        }
-        else {
-            question.nextRevision = null
-        }
+        question.revisions.push(revisedOn)
+
+        const revisionCount = question.revisions.length
+
+        const daysToAdd = revisionCount === 1 ? 7 : 15
+
+        question.nextRevision = addDays(revisedOn, daysToAdd)
 
         await question.save()
 
@@ -216,8 +223,8 @@ export const reviseQuestion = async (req, res) => {
             message: 'Revision completed successfully',
             question
         })
-    }
-    catch (error) {
+
+    } catch (error) {
         res.status(500).json({
             message: error.message
         })
@@ -247,8 +254,73 @@ export const getTopicStats = async (req, res) => {
         res.status(200).json({
             stats
         })
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        })
     }
-    catch (error) {
+}
+
+
+// 8. Get current coding streak
+export const getStreak = async (req, res) => {
+    try {
+        const questions = await Question.find(
+            { userId: req.user.id },
+            { solvedOn: 1, _id: 0 }
+        ).lean()
+
+        const getDateKey = (date) => {
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Kolkata',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(new Date(date))
+        }
+
+        const solvedDates = new Set(
+            questions.map(question => getDateKey(question.solvedOn))
+        )
+
+        const today = getDateKey(new Date())
+
+        const todayDate = new Date(`${today}T00:00:00Z`)
+
+        const yesterdayDate = new Date(todayDate)
+        yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1)
+
+        const yesterday = yesterdayDate.toISOString().split('T')[0]
+
+        let currentDate
+
+        if (solvedDates.has(today)) {
+            currentDate = today
+        } else if (solvedDates.has(yesterday)) {
+            currentDate = yesterday
+        } else {
+            return res.status(200).json({
+                streak: 0
+            })
+        }
+
+        let streak = 0
+
+        while (solvedDates.has(currentDate)) {
+            streak++
+
+            const previousDate = new Date(`${currentDate}T00:00:00Z`)
+            previousDate.setUTCDate(previousDate.getUTCDate() - 1)
+
+            currentDate = previousDate.toISOString().split('T')[0]
+        }
+
+        res.status(200).json({
+            streak
+        })
+
+    } catch (error) {
         res.status(500).json({
             message: error.message
         })

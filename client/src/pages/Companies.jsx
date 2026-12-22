@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import API from '../api/axios'
 import Navbar from '../components/Navbar'
+import CompanyCard from '../components/CompanyCard'
 
 const initialForm = {
     name: '',
@@ -386,115 +387,16 @@ function Companies() {
                                 gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
                                 gap: '16px'
                             }}>
-                                {companies.map(company => {
-                                    const status = statusOptions.find(
-                                        option => option.value === company.status
-                                    )
-
-                                    return (
-                                        <article
-                                            key={company._id}
-                                            style={{
-                                                padding: '19px',
-                                                borderRadius: '14px',
-                                                border: '1px solid rgba(184,160,232,0.19)',
-                                                background: 'rgba(184,160,232,0.045)',
-                                                minWidth: 0
-                                            }}
-                                        >
-                                            <div style={{
-                                                display: 'flex',
-                                                justifyContent: 'space-between',
-                                                alignItems: 'flex-start',
-                                                gap: '10px',
-                                                marginBottom: '15px'
-                                            }}>
-                                                <div style={{ minWidth: 0 }}>
-                                                    <h3 style={{
-                                                        color: '#F0EAF7',
-                                                        fontSize: '17px',
-                                                        margin: '0 0 5px',
-                                                        overflowWrap: 'anywhere'
-                                                    }}>
-                                                        {company.name}
-                                                    </h3>
-                                                    <p style={{
-                                                        color: '#BDB0D0',
-                                                        fontSize: '13px',
-                                                        margin: 0
-                                                    }}>
-                                                        {company.role}
-                                                    </p>
-                                                </div>
-
-                                                <span style={{
-                                                    flexShrink: 0,
-                                                    padding: '5px 9px',
-                                                    borderRadius: '20px',
-                                                    background: 'rgba(184,160,232,0.13)',
-                                                    border: '1px solid rgba(184,160,232,0.22)',
-                                                    color: '#D8C8F2',
-                                                    fontSize: '11px',
-                                                    fontWeight: '600'
-                                                }}>
-                                                    {status?.label || company.status}
-                                                </span>
-                                            </div>
-
-                                            <div style={{
-                                                borderTop: '1px solid rgba(184,160,232,0.13)',
-                                                paddingTop: '12px',
-                                                color: '#BDB0D0',
-                                                fontSize: '12px',
-                                                lineHeight: 1.9
-                                            }}>
-                                                <p style={{ margin: 0 }}>
-                                                    <span style={{ color: '#D5A5CB' }}>Rounds:</span>{' '}
-                                                    {company.rounds?.join(', ') || 'Not specified'}
-                                                </p>
-                                                <p style={{ margin: 0 }}>
-                                                    <span style={{ color: '#D5A5CB' }}>Deadline:</span>{' '}
-                                                    {company.applyBy
-                                                        ? new Date(company.applyBy).toLocaleDateString()
-                                                        : 'Not specified'}
-                                                </p>
-                                            </div>
-
-                                            <div style={{
-                                                display: 'flex',
-                                                justifyContent: 'flex-end',
-                                                gap: '8px',
-                                                marginTop: '16px'
-                                            }}>
-                                                <button
-                                                    onClick={() => handleEdit(company)}
-                                                    style={{
-                                                        ...buttonStyle,
-                                                        padding: '7px 12px',
-                                                        border: '1px solid rgba(184,160,232,0.3)',
-                                                        background: 'rgba(184,160,232,0.1)',
-                                                        color: '#D8C8F2'
-                                                    }}
-                                                >
-                                                    Edit
-                                                </button>
-
-                                                <button
-                                                    onClick={() => handleDelete(company._id)}
-                                                    style={{
-                                                        ...buttonStyle,
-                                                        padding: '7px 12px',
-                                                        border: '1px solid rgba(213,165,203,0.25)',
-                                                        background: 'rgba(213,165,203,0.07)',
-                                                        color: '#DDAFCB'
-                                                    }}
-                                                >
-                                                    Delete
-                                                </button>
-                                            </div>
-                                        </article>
-                                    )
-                                })}
+                               <div className="companies-grid">
+    {companies.map(company => (
+        <CompanyCard
+            key={company._id}
+            company={company}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+        />
+    ))}
+</div>
                             </div>
                         )}
 

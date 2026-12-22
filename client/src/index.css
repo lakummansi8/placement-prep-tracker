@@ -338,7 +338,7 @@ body:has(.aurora-sidebar) {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
-    margin-bottom: 28px;
+    margin-bottom: 22px;
 }
 
 .aurora-stat-card {
@@ -415,6 +415,107 @@ body:has(.aurora-sidebar) {
     opacity: 0.12;
     filter: blur(35px);
     z-index: -1;
+}
+
+/* =====================================
+   HORIZONTAL STREAK CARD
+===================================== */
+
+.streak-card {
+    width: 100%;
+    min-height: 125px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 22px 30px;
+    margin-bottom: 28px;
+    border-radius: 18px;
+    background:
+        radial-gradient(
+            circle at 95% 50%,
+            rgba(244, 198, 106, 0.13),
+            transparent 30%
+        ),
+        linear-gradient(
+            110deg,
+            rgba(61, 49, 82, 0.96),
+            rgba(43, 35, 61, 0.98)
+        );
+    border: 1px solid rgba(244, 198, 106, 0.25);
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.15),
+        0 0 22px rgba(244, 198, 106, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.streak-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.2),
+        0 0 25px rgba(244, 198, 106, 0.12);
+}
+
+.streak-icon {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: rgba(244, 198, 106, 0.13);
+    border: 1px solid rgba(244, 198, 106, 0.2);
+    font-size: 38px;
+}
+
+.streak-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.streak-label {
+    display: block;
+    color: #F4C66A;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.7px;
+}
+
+.streak-info h2 {
+    color: #F4C66A;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 8px 0 6px;
+}
+
+.streak-info p {
+    color: #BEB4D0;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.streak-highlight {
+    min-width: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 7px;
+    padding-left: 25px;
+    border-left: 1px solid rgba(244, 198, 106, 0.18);
+}
+
+.streak-highlight span {
+    color: #BEB4D0;
+    font-size: 12px;
+}
+
+.streak-highlight strong {
+    color: #F4C66A;
+    font-size: 17px;
+    font-weight: 750;
 }
 
 /* =====================================
@@ -704,6 +805,22 @@ body:has(.aurora-sidebar) {
 }
 
 /* =====================================
+   COMPANY CARDS
+===================================== */
+
+.companies-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+    width: 100%;
+}
+
+.companies-grid > * {
+    min-width: 0;
+}
+
+/* =====================================
    LOADING AND ERROR
 ===================================== */
 
@@ -854,6 +971,20 @@ body:has(.aurora-sidebar) {
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
+
+    .companies-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .streak-card {
+        padding: 20px 22px;
+        gap: 18px;
+    }
+
+    .streak-highlight {
+        min-width: 150px;
+    }
 }
 
 /* =====================================
@@ -898,5 +1029,34 @@ body:has(.aurora-sidebar) {
 
     .deadline-date strong {
         font-size: 12px;
+    }
+
+    .companies-grid {
+        gap: 16px;
+    }
+
+    .streak-card {
+        min-height: auto;
+        padding: 18px;
+        gap: 14px;
+    }
+
+    .streak-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 15px;
+        font-size: 28px;
+    }
+
+    .streak-info h2 {
+        font-size: 25px;
+    }
+
+    .streak-info p {
+        font-size: 12px;
+    }
+
+    .streak-highlight {
+        display: none;
     }
 }

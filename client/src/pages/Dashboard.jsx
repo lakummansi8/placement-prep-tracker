@@ -32,6 +32,7 @@ const Dashboard = () => {
     const [dueQuestions, setDueQuestions] = useState([])
     const [topics, setTopics] = useState([])
     const [companies, setCompanies] = useState([])
+    const [streak, setStreak] = useState(0)
 
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -46,12 +47,14 @@ const Dashboard = () => {
                     questionsResponse,
                     dueResponse,
                     statsResponse,
-                    companiesResponse
+                    companiesResponse,
+                    streakResponse
                 ] = await Promise.all([
                     API.get('/questions'),
                     API.get('/questions/due'),
                     API.get('/stats/topics'),
-                    API.get('/companies')
+                    API.get('/companies'),
+                    API.get('/questions/streak')
                 ])
 
                 const allQuestions = getList(
@@ -64,10 +67,16 @@ const Dashboard = () => {
                     ['questions', 'dueQuestions']
                 )
 
-                const topicData = getList(
-                    statsResponse.data,
-                    ['topics', 'stats', 'topicStats']
+                const topicStats = statsResponse.data?.stats || {}
+
+                const topicData = Object.entries(topicStats).map(
+                    ([topic, solved]) => ({
+                        topic,
+                        solved: Number(solved)
+                    })
                 )
+
+                topicData.sort((a, b) => a.solved - b.solved)
 
                 const companyData = getList(
                     companiesResponse.data,
@@ -76,22 +85,9 @@ const Dashboard = () => {
 
                 setQuestions(allQuestions)
                 setDueQuestions(due)
-
-                setTopics(topicData.map(topic => {
-                    const solved = Number(topic.solved || 0)
-                    const total = Number(topic.total || 0)
-
-                    return {
-                        ...topic,
-                        strength: topic.strength ??
-                            topic.percentage ??
-                            (total > 0
-                                ? Math.round((solved / total) * 100)
-                                : 0)
-                    }
-                }))
-
+                setTopics(topicData)
                 setCompanies(companyData)
+                setStreak(Number(streakResponse.data?.streak) || 0)
 
             } catch (err) {
                 console.error('Dashboard error:', err)
@@ -156,6 +152,7 @@ const Dashboard = () => {
                 {error && (
                     <div className="dashboard-error">
                         <span>{error}</span>
+
                         <button onClick={() => window.location.reload()}>
                             Retry
                         </button>
@@ -190,6 +187,33 @@ const Dashboard = () => {
                         color="#D5A5CB"
                         description="Hard level completed"
                     />
+                </section>
+
+                <section className="streak-card">
+                    <div className="streak-icon">
+                        🔥
+                    </div>
+
+                    <div className="streak-info">
+                        <span className="streak-label">
+                            CURRENT STREAK
+                        </span>
+
+                        <h2>
+                            {streak} {streak === 1 ? 'Day' : 'Days'}
+                        </h2>
+
+                        <p>
+                            {streak > 0
+                                ? 'Great work! Keep solving questions every day.'
+                                : 'Solve at least one question today to start your streak.'}
+                        </p>
+                    </div>
+
+                    <div className="streak-highlight">
+                        <span>Consistency is the key</span>
+                        <strong>Keep going!</strong>
+                    </div>
                 </section>
 
                 <section className="dashboard-grid">
