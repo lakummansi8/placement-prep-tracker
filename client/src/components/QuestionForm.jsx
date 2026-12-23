@@ -4,7 +4,9 @@ const QuestionForm = ({
     onChange,
     onSubmit,
     loading,
-    error
+    error,
+    submitLabel = 'Save Question',
+    onCancel
 }) => {
 
     const inputStyle = {
@@ -37,7 +39,6 @@ const QuestionForm = ({
             }}
         >
 
-            {/* Question Title */}
             <div>
                 <label style={labelStyle}>
                     Question Title *
@@ -54,7 +55,6 @@ const QuestionForm = ({
                 />
             </div>
 
-            {/* Question Link */}
             <div>
                 <label style={labelStyle}>
                     Question Link *
@@ -71,7 +71,6 @@ const QuestionForm = ({
                 />
             </div>
 
-            {/* Topic */}
             <div>
                 <label style={labelStyle}>
                     Topic *
@@ -88,7 +87,6 @@ const QuestionForm = ({
                 />
             </div>
 
-            {/* Difficulty */}
             <div>
                 <label style={labelStyle}>
                     Difficulty *
@@ -111,7 +109,6 @@ const QuestionForm = ({
                 </select>
             </div>
 
-            {/* Notes */}
             <div>
                 <label style={labelStyle}>
                     Notes
@@ -132,7 +129,6 @@ const QuestionForm = ({
                 />
             </div>
 
-            {/* Error Message */}
             {error && (
                 <div style={{
                     padding: '12px 15px',
@@ -146,27 +142,55 @@ const QuestionForm = ({
                 </div>
             )}
 
-            {/* Submit Button */}
-            <button
-                type="submit"
-                disabled={loading}
-                style={{
-                    width: '100%',
-                    padding: '14px',
-                    background: loading
-                        ? '#77678F'
-                        : 'linear-gradient(135deg, #B8A0E8, #D5A5CB)',
-                    color: '#211B32',
-                    border: 'none',
-                    borderRadius: '10px',
-                    fontSize: '15px',
-                    fontWeight: '700',
-                    cursor: loading ? 'not-allowed' : 'pointer',
-                    opacity: loading ? 0.7 : 1
-                }}
-            >
-                {loading ? 'Saving Question...' : 'Save Question'}
-            </button>
+            <div style={{
+                display: 'flex',
+                gap: '12px',
+                flexWrap: 'wrap'
+            }}>
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                    style={{
+                        flex: '1',
+                        minWidth: '150px',
+                        padding: '14px',
+                        background: loading
+                            ? '#77678F'
+                            : 'linear-gradient(135deg, #B8A0E8, #D5A5CB)',
+                        color: '#211B32',
+                        border: 'none',
+                        borderRadius: '10px',
+                        fontSize: '15px',
+                        fontWeight: '700',
+                        cursor: loading ? 'not-allowed' : 'pointer',
+                        opacity: loading ? 0.7 : 1
+                    }}
+                >
+                    {loading ? 'Saving...' : submitLabel}
+                </button>
+
+                {onCancel && (
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        disabled={loading}
+                        style={{
+                            padding: '14px 22px',
+                            background: 'rgba(255,255,255,0.06)',
+                            color: '#D8CDE8',
+                            border: '1px solid rgba(184,160,232,0.25)',
+                            borderRadius: '10px',
+                            fontSize: '14px',
+                            fontWeight: '600',
+                            cursor: loading ? 'not-allowed' : 'pointer'
+                        }}
+                    >
+                        Cancel
+                    </button>
+                )}
+
+            </div>
 
         </form>
     )

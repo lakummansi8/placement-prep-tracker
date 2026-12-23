@@ -1,11 +1,13 @@
 
 import { useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
 
 import API from '../api/axios'
 
 import Navbar from '../components/Navbar'
 import FilterBar from '../components/FilterBar'
 import QuestionRow from '../components/QuestionRow'
+import QuestionForm from '../components/QuestionForm'
 
 const Questions = () => {
 
@@ -14,6 +16,17 @@ const Questions = () => {
     const [error, setError] = useState('')
     const [selectedTopic, setSelectedTopic] = useState('')
     const [selectedDifficulty, setSelectedDifficulty] = useState('')
+    const [editingQuestion, setEditingQuestion] = useState(null)
+    const [editFormData, setEditFormData] = useState({
+        title: '',
+        link: '',
+        topic: '',
+        difficulty: '',
+        notes: ''
+    })
+    const [editLoading, setEditLoading] = useState(false)
+    const [editError, setEditError] = useState('')
+    const [refreshKey, setRefreshKey] = useState(0)
 
     // Fetch all questions from backend
     useEffect(() => {
@@ -52,7 +65,7 @@ const Questions = () => {
 
         fetchQuestions()
 
-    }, [])
+    }, [refreshKey])
 
     // Get all unique topics
     const topics = [
@@ -83,6 +96,211 @@ const Questions = () => {
         setSelectedDifficulty('')
     }
 
+    // Open edit form
+    const handleEdit = (question) => {
+
+        setEditingQuestion(question)
+
+        setEditFormData({
+            title: question.title || '',
+            link: question.link || '',
+            topic: question.topic || '',
+            difficulty: question.difficulty || '',
+            notes: question.notes || ''
+        })
+
+        setEditError('')
+    }
+
+    // Handle edit form changes
+    const handleEditChange = (e) => {
+
+        const { name, value } = e.target
+
+        setEditFormData((previousData) => ({
+            ...previousData,
+            [name]: value
+        }))
+    }
+
+    // Cancel editing
+    const handleCancelEdit = () => {
+        setEditingQuestion(null)
+        setEditError('')
+    }
+
+    // Save updated question
+    const handleUpdate = async (e) => {
+
+        e.preventDefault()
+
+        setEditError('')
+
+        if (
+            !editFormData.title.trim() ||
+            !editFormData.link.trim() ||
+            !editFormData.topic.trim() ||
+            !editFormData.difficulty
+        ) {
+            setEditError('Please fill in all required fields.')
+            return
+        }
+
+        setEditLoading(true)
+
+        try {
+
+            const response = await API.put(
+                `/questions/${editingQuestion._id}`,
+                {
+                    title: editFormData.title.trim(),
+                    link: editFormData.link.trim(),
+                    topic: editFormData.topic.trim(),
+                    difficulty: editFormData.difficulty,
+                    notes: editFormData.notes.trim()
+                }
+            )
+
+            const updatedQuestion = response.data.question || {
+                ...editingQuestion,
+                ...editFormData
+            }
+
+            setQuestions((previousQuestions) =>
+                previousQuestions.map((question) =>
+                    question._id === editingQuestion._id
+                        ? updatedQuestion
+                        : question
+                )
+            )
+
+            setEditingQuestion(null)
+            setEditError('')
+
+            toast.success('Question updated successfully!')
+
+        } catch (err) {
+
+            setEditError(
+                err.response?.data?.message ||
+                'Unable to update the question. Please try again.'
+            )
+
+        } finally {
+
+            setEditLoading(false)
+
+        }
+    }
+
+    // Delete question after confirmation
+    const confirmDelete = async (question, toastId) => {
+
+        toast.dismiss(toastId)
+
+        try {
+
+            await API.delete(`/questions/${question._id}`)
+
+            setQuestions((previousQuestions) =>
+                previousQuestions.filter(
+                    (item) => item._id !== question._id
+                )
+            )
+
+            if (editingQuestion?._id === question._id) {
+                setEditingQuestion(null)
+            }
+
+            toast.success('Question deleted successfully!')
+
+        } catch (err) {
+
+            toast.error(
+                err.response?.data?.message ||
+                'Unable to delete the question. Please try again.'
+            )
+
+        }
+    }
+
+    // Show delete confirmation
+    const handleDelete = (question) => {
+
+        toast((t) => (
+            <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+                minWidth: '230px'
+            }}>
+
+                <div>
+                    <p style={{
+                        color: '#F1ECF8',
+                        fontWeight: '700',
+                        margin: '0 0 5px'
+                    }}>
+                        Delete this question?
+                    </p>
+
+                    <p style={{
+                        color: '#C5B9D0',
+                        fontSize: '13px',
+                        margin: 0
+                    }}>
+                        {question.title}
+                    </p>
+                </div>
+
+                <div style={{
+                    display: 'flex',
+                    gap: '10px'
+                }}>
+
+                    <button
+                        onClick={() => confirmDelete(question, t.id)}
+                        style={{
+                            padding: '8px 14px',
+                            background: '#D5A5CB',
+                            color: '#211B32',
+                            border: 'none',
+                            borderRadius: '7px',
+                            fontWeight: '700',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Yes, Delete
+                    </button>
+
+                    <button
+                        onClick={() => toast.dismiss(t.id)}
+                        style={{
+                            padding: '8px 14px',
+                            background: 'rgba(255,255,255,0.08)',
+                            color: '#F1ECF8',
+                            border: '1px solid rgba(184,160,232,0.25)',
+                            borderRadius: '7px',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Cancel
+                    </button>
+
+                </div>
+
+            </div>
+        ), {
+            duration: Infinity,
+            style: {
+                background: '#30283F',
+                border: '1px solid rgba(184,160,232,0.3)',
+                borderRadius: '12px',
+                padding: '16px'
+            }
+        })
+    }
+
     return (
 
         <div className="aurora-dashboard">
@@ -91,7 +309,6 @@ const Questions = () => {
 
             <main className="dashboard-content">
 
-                {/* Page Heading */}
                 <div className="dashboard-welcome">
 
                     <div>
@@ -166,7 +383,7 @@ const Questions = () => {
                             <span>{error}</span>
 
                             <button
-                                onClick={() => window.location.reload()}
+                                onClick={() => setRefreshKey((key) => key + 1)}
                             >
                                 Try Again
                             </button>
@@ -198,10 +415,49 @@ const Questions = () => {
 
                         filteredQuestions.map((question) => (
 
-                            <QuestionRow
-                                key={question._id}
-                                question={question}
-                            />
+                            editingQuestion?._id === question._id ? (
+
+                                <div
+                                    key={question._id}
+                                    style={{
+                                        padding: '22px',
+                                        background: 'rgba(48,40,63,0.85)',
+                                        border: '1px solid rgba(184,160,232,0.35)',
+                                        borderRadius: '16px',
+                                        boxShadow: '0 0 25px rgba(184,160,232,0.08)'
+                                    }}
+                                >
+
+                                    <h2 style={{
+                                        color: '#F1ECF8',
+                                        fontSize: '20px',
+                                        margin: '0 0 20px'
+                                    }}>
+                                        Edit Question
+                                    </h2>
+
+                                    <QuestionForm
+                                        formData={editFormData}
+                                        onChange={handleEditChange}
+                                        onSubmit={handleUpdate}
+                                        loading={editLoading}
+                                        error={editError}
+                                        submitLabel="Save Changes"
+                                        onCancel={handleCancelEdit}
+                                    />
+
+                                </div>
+
+                            ) : (
+
+                                <QuestionRow
+                                    key={question._id}
+                                    question={question}
+                                    onEdit={handleEdit}
+                                    onDelete={handleDelete}
+                                />
+
+                            )
 
                         ))
 

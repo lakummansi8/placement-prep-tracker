@@ -2,21 +2,21 @@
 import Company from '../models/Company.js'
 
 // Get All Companies
-export const getCompanies = async (req, res) => {
+export const getCompanies = async (req, res, next) => {
     try {
         const companies = await Company.find({
             userId: req.user.id
         })
 
         res.status(200).json(companies)
-    }
-    catch (error) {
-        res.status(500).json({ message: error.message })
+
+    } catch (error) {
+        next(error)
     }
 }
 
 // Create Company
-export const createCompany = async (req, res) => {
+export const createCompany = async (req, res, next) => {
     try {
         const { name, role, rounds, applyBy, status } = req.body
 
@@ -59,14 +59,14 @@ export const createCompany = async (req, res) => {
             message: 'Company added successfully',
             company
         })
-    }
-    catch (error) {
-        res.status(500).json({ message: error.message })
+
+    } catch (error) {
+        next(error)
     }
 }
 
 // Update Company
-export const updateCompany = async (req, res) => {
+export const updateCompany = async (req, res, next) => {
     try {
         const company = await Company.findOne({
             _id: req.params.id,
@@ -125,20 +125,14 @@ export const updateCompany = async (req, res) => {
             message: 'Company updated successfully',
             company
         })
-    }
-    catch (error) {
-        if (error.name === 'CastError') {
-            return res.status(400).json({
-                message: 'Invalid company ID'
-            })
-        }
 
-        res.status(500).json({ message: error.message })
+    } catch (error) {
+        next(error)
     }
 }
 
 // Delete Company
-export const deleteCompany = async (req, res) => {
+export const deleteCompany = async (req, res, next) => {
     try {
         const company = await Company.findOneAndDelete({
             _id: req.params.id,
@@ -154,14 +148,8 @@ export const deleteCompany = async (req, res) => {
         res.status(200).json({
             message: 'Company deleted successfully'
         })
-    }
-    catch (error) {
-        if (error.name === 'CastError') {
-            return res.status(400).json({
-                message: 'Invalid company ID'
-            })
-        }
 
-        res.status(500).json({ message: error.message })
+    } catch (error) {
+        next(error)
     }
 }

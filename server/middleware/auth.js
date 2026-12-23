@@ -24,15 +24,18 @@ const auth = async (req, res, next) => {
             })
         }
 
-        
         req.user = user
 
         next()
-    }
-    catch (error) {
-        return res.status(401).json({
-            message: 'Not authorized, invalid token'
-        })
+
+    } catch (error) {
+        if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+            return res.status(401).json({
+                message: 'Not authorized, invalid token'
+            })
+        }
+
+        next(error)
     }
 }
 

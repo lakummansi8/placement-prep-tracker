@@ -33,6 +33,12 @@ const Navbar = () => {
             return location.pathname === '/'
         }
 
+        if (path === '/revise') {
+            return location.pathname === '/revise' ||
+                location.pathname.startsWith('/revise/') ||
+                location.pathname === '/revise-today'
+        }
+
         return location.pathname === path ||
             location.pathname.startsWith(`${path}/`)
     }

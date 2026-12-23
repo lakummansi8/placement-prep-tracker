@@ -8,40 +8,53 @@ const addDays = (date, days) => {
     return result
 }
 
-
 // 1. Get all questions
-export const getQuestions = async (req, res) => {
+export const getQuestions = async (req, res, next) => {
     try {
         const filter = {
             userId: req.user.id
         }
 
         if (req.query.topic) {
-            filter.topic = req.query.topic
+            filter.topic = {
+                $regex: `^${req.query.topic.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+                $options: 'i'
+            }
         }
 
         if (req.query.difficulty) {
             filter.difficulty = req.query.difficulty.toLowerCase()
         }
 
-        const questions = await Question.find(filter)
+        const questions = await Question.find(filter).sort({ solvedOn: -1 })
 
         res.status(200).json({
             questions
         })
 
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+        next(error)
     }
 }
 
-
 // 2. Add a new question
-export const addQuestion = async (req, res) => {
+export const addQuestion = async (req, res, next) => {
     try {
-        const { title, link, topic, difficulty, notes } = req.body
+        let { title, link, topic, difficulty, solvedOn, notes } = req.body
+
+        if (
+            typeof title !== 'string' ||
+            typeof topic !== 'string' ||
+            typeof difficulty !== 'string'
+        ) {
+            return res.status(400).json({
+                message: 'Title, topic and difficulty must be valid text'
+            })
+        }
+
+        title = title.trim()
+        topic = topic.trim()
+        difficulty = difficulty.trim().toLowerCase()
 
         if (!title || !topic || !difficulty) {
             return res.status(400).json({
@@ -49,24 +62,42 @@ export const addQuestion = async (req, res) => {
             })
         }
 
-        if (!['easy', 'medium', 'hard'].includes(difficulty.toLowerCase())) {
+        if (!['easy', 'medium', 'hard'].includes(difficulty)) {
             return res.status(400).json({
                 message: 'Difficulty must be easy, medium or hard'
             })
         }
 
-        const solvedOn = new Date()
+        if (link !== undefined && typeof link !== 'string') {
+            return res.status(400).json({
+                message: 'Link must be valid text'
+            })
+        }
+
+        if (notes !== undefined && typeof notes !== 'string') {
+            return res.status(400).json({
+                message: 'Notes must be valid text'
+            })
+        }
+
+        const questionDate = solvedOn ? new Date(solvedOn) : new Date()
+
+        if (isNaN(questionDate.getTime())) {
+            return res.status(400).json({
+                message: 'Invalid solved date'
+            })
+        }
 
         const question = await Question.create({
             userId: req.user.id,
             title,
-            link,
+            link: link?.trim() || '',
             topic,
-            difficulty: difficulty.toLowerCase(),
-            solvedOn,
-            notes,
+            difficulty,
+            solvedOn: questionDate,
+            notes: notes?.trim() || '',
             revisions: [],
-            nextRevision: addDays(solvedOn, 3)
+            nextRevision: addDays(questionDate, 3)
         })
 
         res.status(201).json({
@@ -75,15 +106,12 @@ export const addQuestion = async (req, res) => {
         })
 
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+        next(error)
     }
 }
 
-
 // 3. Update a question
-export const updateQuestion = async (req, res) => {
+export const updateQuestion = async (req, res, next) => {
     try {
         const question = await Question.findOne({
             _id: req.params.id,
@@ -98,32 +126,72 @@ export const updateQuestion = async (req, res) => {
 
         const { title, link, topic, difficulty, solvedOn, notes } = req.body
 
-        if (title !== undefined) question.title = title
-        if (link !== undefined) question.link = link
-        if (topic !== undefined) question.topic = topic
-        if (notes !== undefined) question.notes = notes
-
-        if (difficulty !== undefined) {
-            if (!['easy', 'medium', 'hard'].includes(difficulty.toLowerCase())) {
+        if (title !== undefined) {
+            if (typeof title !== 'string' || !title.trim()) {
                 return res.status(400).json({
-                    message: 'Invalid difficulty'
+                    message: 'Title cannot be empty'
                 })
             }
 
-            question.difficulty = difficulty.toLowerCase()
+            question.title = title.trim()
+        }
+
+        if (topic !== undefined) {
+            if (typeof topic !== 'string' || !topic.trim()) {
+                return res.status(400).json({
+                    message: 'Topic cannot be empty'
+                })
+            }
+
+            question.topic = topic.trim()
+        }
+
+        if (link !== undefined) {
+            if (typeof link !== 'string') {
+                return res.status(400).json({
+                    message: 'Link must be valid text'
+                })
+            }
+
+            question.link = link.trim()
+        }
+
+        if (notes !== undefined) {
+            if (typeof notes !== 'string') {
+                return res.status(400).json({
+                    message: 'Notes must be valid text'
+                })
+            }
+
+            question.notes = notes.trim()
+        }
+
+        if (difficulty !== undefined) {
+            if (
+                typeof difficulty !== 'string' ||
+                !['easy', 'medium', 'hard'].includes(difficulty.trim().toLowerCase())
+            ) {
+                return res.status(400).json({
+                    message: 'Difficulty must be easy, medium or hard'
+                })
+            }
+
+            question.difficulty = difficulty.trim().toLowerCase()
         }
 
         if (solvedOn !== undefined) {
-            if (isNaN(Date.parse(solvedOn))) {
+            const questionDate = new Date(solvedOn)
+
+            if (!solvedOn || isNaN(questionDate.getTime())) {
                 return res.status(400).json({
                     message: 'Invalid solved date'
                 })
             }
 
-            question.solvedOn = solvedOn
+            question.solvedOn = questionDate
 
             if (question.revisions.length === 0) {
-                question.nextRevision = addDays(new Date(solvedOn), 3)
+                question.nextRevision = addDays(questionDate, 3)
             }
         }
 
@@ -135,15 +203,12 @@ export const updateQuestion = async (req, res) => {
         })
 
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+        next(error)
     }
 }
 
-
 // 4. Delete a question
-export const deleteQuestion = async (req, res) => {
+export const deleteQuestion = async (req, res, next) => {
     try {
         const question = await Question.findOne({
             _id: req.params.id,
@@ -163,15 +228,12 @@ export const deleteQuestion = async (req, res) => {
         })
 
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+        next(error)
     }
 }
 
-
 // 5. Get questions due for revision
-export const getDueQuestions = async (req, res) => {
+export const getDueQuestions = async (req, res, next) => {
     try {
         const today = new Date()
         today.setHours(23, 59, 59, 999)
@@ -186,15 +248,12 @@ export const getDueQuestions = async (req, res) => {
         })
 
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+        next(error)
     }
 }
 
-
 // 6. Revise a question
-export const reviseQuestion = async (req, res) => {
+export const reviseQuestion = async (req, res, next) => {
     try {
         const question = await Question.findOne({
             _id: req.params.id,
@@ -225,15 +284,12 @@ export const reviseQuestion = async (req, res) => {
         })
 
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+        next(error)
     }
 }
 
-
 // 7. Get topic-wise statistics
-export const getTopicStats = async (req, res) => {
+export const getTopicStats = async (req, res, next) => {
     try {
         const questions = await Question.find({
             userId: req.user.id
@@ -251,20 +307,21 @@ export const getTopicStats = async (req, res) => {
             stats[topic]++
         }
 
+        const sortedStats = Object.fromEntries(
+            Object.entries(stats).sort(([a], [b]) => a.localeCompare(b))
+        )
+
         res.status(200).json({
-            stats
+            stats: sortedStats
         })
 
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+        next(error)
     }
 }
 
-
 // 8. Get current coding streak
-export const getStreak = async (req, res) => {
+export const getStreak = async (req, res, next) => {
     try {
         const questions = await Question.find(
             { userId: req.user.id },
@@ -321,8 +378,6 @@ export const getStreak = async (req, res) => {
         })
 
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+        next(error)
     }
 }

@@ -1,5 +1,5 @@
 
-const QuestionRow = ({ question }) => {
+const QuestionRow = ({ question, onEdit, onDelete }) => {
 
     const difficultyColors = {
         easy: {
@@ -28,6 +28,14 @@ const QuestionRow = ({ question }) => {
             year: 'numeric'
         })
         : 'Not available'
+
+    const actionButtonStyle = {
+        padding: '9px 15px',
+        borderRadius: '9px',
+        fontSize: '13px',
+        fontWeight: '600',
+        cursor: 'pointer'
+    }
 
     return (
         <div style={{
@@ -80,7 +88,7 @@ const QuestionRow = ({ question }) => {
                 display: 'flex',
                 alignItems: 'center',
                 flexWrap: 'wrap',
-                gap: '12px'
+                gap: '10px'
             }}>
 
                 <span style={{
@@ -114,6 +122,32 @@ const QuestionRow = ({ question }) => {
                         Open Question ↗
                     </a>
                 )}
+
+                <button
+                    type="button"
+                    onClick={() => onEdit(question)}
+                    style={{
+                        ...actionButtonStyle,
+                        background: 'rgba(184,160,232,0.12)',
+                        color: '#B8A0E8',
+                        border: '1px solid rgba(184,160,232,0.3)'
+                    }}
+                >
+                    Edit
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => onDelete(question)}
+                    style={{
+                        ...actionButtonStyle,
+                        background: 'rgba(213,165,203,0.10)',
+                        color: '#D5A5CB',
+                        border: '1px solid rgba(213,165,203,0.3)'
+                    }}
+                >
+                    Delete
+                </button>
 
             </div>
 

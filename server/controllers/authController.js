@@ -10,13 +10,38 @@ const generateToken = (id) => {
 }
 
 // Register User
-export const register = async (req, res) => {
+export const register = async (req, res, next) => {
     try {
-        const { name, email, password } = req.body
+        let { name, email, password } = req.body
 
         if (!name || !email || !password) {
             return res.status(400).json({
                 message: 'Please provide all fields'
+            })
+        }
+
+        if (
+            typeof name !== 'string' ||
+            typeof email !== 'string' ||
+            typeof password !== 'string'
+        ) {
+            return res.status(400).json({
+                message: 'Invalid input data'
+            })
+        }
+
+        name = name.trim()
+        email = email.trim().toLowerCase()
+
+        if (!name || !email) {
+            return res.status(400).json({
+                message: 'Name and email cannot be empty'
+            })
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({
+                message: 'Password must be at least 6 characters'
             })
         }
 
@@ -44,22 +69,37 @@ export const register = async (req, res) => {
                 email: user.email
             }
         })
-    }
-    catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+
+    } catch (error) {
+        next(error)
     }
 }
 
 // Login User
-export const login = async (req, res) => {
+export const login = async (req, res, next) => {
     try {
-        const { email, password } = req.body
+        let { email, password } = req.body
 
         if (!email || !password) {
             return res.status(400).json({
                 message: 'Please provide email and password'
+            })
+        }
+
+        if (
+            typeof email !== 'string' ||
+            typeof password !== 'string'
+        ) {
+            return res.status(400).json({
+                message: 'Invalid input data'
+            })
+        }
+
+        email = email.trim().toLowerCase()
+
+        if (!email) {
+            return res.status(400).json({
+                message: 'Please provide a valid email'
             })
         }
 
@@ -89,16 +129,14 @@ export const login = async (req, res) => {
                 email: user.email
             }
         })
-    }
-    catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+
+    } catch (error) {
+        next(error)
     }
 }
 
 // Get Logged-in User
-export const getMe = async (req, res) => {
+export const getMe = async (req, res, next) => {
     try {
         const user = await User.findById(req.user.id).select('-password')
 
@@ -111,10 +149,8 @@ export const getMe = async (req, res) => {
         res.status(200).json({
             user
         })
-    }
-    catch (error) {
-        res.status(500).json({
-            message: error.message
-        })
+
+    } catch (error) {
+        next(error)
     }
 }

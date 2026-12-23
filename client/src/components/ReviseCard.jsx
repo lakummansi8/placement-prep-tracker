@@ -1,12 +1,14 @@
+
 const ReviseCard = ({
     question,
     index,
     formatDate,
     revisionCount,
-    nextInterval,
     revisingId,
     markRevised
 }) => {
+
+    const nextInterval = revisionCount === 0 ? 7 : 15
 
     return (
         <div
@@ -18,7 +20,6 @@ const ReviseCard = ({
                 border: '1px solid rgba(184,160,232,0.16)'
             }}
         >
-
             <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -69,7 +70,6 @@ const ReviseCard = ({
                 gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
                 gap: '18px'
             }}>
-
                 <div>
                     <p className="panel-eyebrow">SOLVED ON</p>
                     <strong>{formatDate(question.solvedOn)}</strong>
@@ -89,7 +89,6 @@ const ReviseCard = ({
                     <p className="panel-eyebrow">NEXT INTERVAL</p>
                     <strong>{nextInterval} days</strong>
                 </div>
-
             </div>
 
             {question.link && (

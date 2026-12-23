@@ -13,11 +13,35 @@ function ReviseToday() {
     const fetchDueQuestions = async () => {
         try {
             setLoading(true)
+
             const response = await API.get('/questions/due')
-            setQuestions(response.data)
+            const data = response.data
+
+            let dueQuestions = []
+
+            if (Array.isArray(data)) {
+                dueQuestions = data
+            } else if (Array.isArray(data.questions)) {
+                dueQuestions = data.questions
+            } else if (Array.isArray(data.dueQuestions)) {
+                dueQuestions = data.dueQuestions
+            } else if (Array.isArray(data.data)) {
+                dueQuestions = data.data
+            } else if (Array.isArray(data.data?.questions)) {
+                dueQuestions = data.data.questions
+            } else {
+                throw new Error('Unexpected response received from server.')
+            }
+
+            setQuestions(dueQuestions)
             setError('')
         } catch (err) {
-            setError(err.response?.data?.message || 'Failed to load questions.')
+            setQuestions([])
+            setError(
+                err.response?.data?.message ||
+                err.message ||
+                'Failed to load questions.'
+            )
         } finally {
             setLoading(false)
         }
