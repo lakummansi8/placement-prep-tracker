@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import API from '../api/axios'
 import Navbar from '../components/Navbar'
+import ReviseCard from '../components/ReviseCard'
 
 function ReviseToday() {
     const [questions, setQuestions] = useState([])
@@ -9,39 +10,30 @@ function ReviseToday() {
     const [error, setError] = useState('')
     const [revisingId, setRevisingId] = useState(null)
 
-    const fetchQuestions = async () => {
+    const fetchDueQuestions = async () => {
         try {
             setLoading(true)
-
             const response = await API.get('/questions/due')
-
-            setQuestions(response.data?.questions || [])
+            setQuestions(response.data)
             setError('')
-
         } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                'Failed to load questions.'
-            )
+            setError(err.response?.data?.message || 'Failed to load questions.')
         } finally {
             setLoading(false)
         }
     }
 
+    useEffect(() => {
+        fetchDueQuestions()
+    }, [])
+
     const markRevised = async (id) => {
         try {
             setRevisingId(id)
-            setError('')
-
             await API.put(`/questions/${id}/revise`)
-
-            await fetchQuestions()
-
+            await fetchDueQuestions()
         } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                'Failed to revise question.'
-            )
+            setError(err.response?.data?.message || 'Failed to update revision.')
         } finally {
             setRevisingId(null)
         }
@@ -57,296 +49,136 @@ function ReviseToday() {
         })
     }
 
-    useEffect(() => {
-        fetchQuestions()
-    }, [])
-
     return (
-        <div className="aurora-dashboard">
-
+        <>
             <Navbar />
 
-            <main className="dashboard-content">
+            <main style={{
+                width: '100%',
+                minHeight: '100vh',
+                padding: '50px 4%',
+                boxSizing: 'border-box'
+            }}>
+                <div style={{
+                    width: '100%',
+                    maxWidth: '1500px',
+                    margin: '0 auto'
+                }}>
 
-                <div className="dashboard-welcome">
-                    <div>
-                        <p className="dashboard-eyebrow">
+                    <div className="page-header" style={{
+                        marginBottom: '36px'
+                    }}>
+                        <span className="panel-eyebrow">
                             DAILY PRACTICE
-                        </p>
+                        </span>
 
-                        <h1>Revise Today</h1>
+                        <h1 style={{
+                            fontSize: '36px',
+                            margin: '12px 0'
+                        }}>
+                            Revise Today
+                        </h1>
 
                         <p>
-                            Review your previously solved questions
-                            and strengthen your coding knowledge.
+                            Review your previously solved questions and strengthen your coding knowledge.
                         </p>
                     </div>
-                </div>
 
-                <section className="aurora-panel">
+                    <section style={{
+                        width: '100%',
+                        minHeight: '325px',
+                        padding: '28px',
+                        borderRadius: '18px',
+                        background: 'linear-gradient(145deg, rgba(53, 44, 72, 0.9), rgba(41, 34, 58, 0.94))',
+                        border: '1px solid rgba(184, 160, 232, 0.15)',
+                        boxShadow: '0 12px 35px rgba(0, 0, 0, 0.14)',
+                        boxSizing: 'border-box'
+                    }}>
 
-                    <div className="panel-heading">
-                        <div>
-                            <p className="panel-eyebrow">
-                                YOUR REVISION LIST
-                            </p>
+                        <div style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '15px',
+                            flexWrap: 'wrap',
+                            marginBottom: '28px'
+                        }}>
+                            <div>
+                                <span className="panel-eyebrow">
+                                    YOUR REVISION LIST
+                                </span>
 
-                            <h3>Questions Due Today</h3>
-                        </div>
+                                <h2 style={{
+                                    color: '#F0EAF7',
+                                    fontSize: '22px',
+                                    margin: '10px 0 0'
+                                }}>
+                                    Questions Due Today
+                                </h2>
+                            </div>
 
-                        <span className="deadline-count">
-                            {questions.length} Due
-                        </span>
-                    </div>
-
-                    {loading && (
-                        <div className="empty-state">
-                            <p>Loading revision questions...</p>
-                        </div>
-                    )}
-
-                    {!loading && error && (
-                        <div className="dashboard-error">
-                            {error}
-                        </div>
-                    )}
-
-                    {!loading && !error && questions.length === 0 && (
-                        <div className="empty-state">
-                            <div className="empty-icon">✓</div>
-
-                            <p>You're all caught up!</p>
-
-                            <span>
-                                No questions are due for revision today.
+                            <span style={{
+                                padding: '9px 13px',
+                                borderRadius: '9px',
+                                background: 'rgba(168, 216, 203, 0.1)',
+                                border: '1px solid rgba(168, 216, 203, 0.15)',
+                                color: '#A8D8CB',
+                                fontSize: '13px',
+                                fontWeight: '650'
+                            }}>
+                                {questions.length} Due
                             </span>
                         </div>
-                    )}
 
-                    {!loading && !error && questions.map((question, index) => {
-
-                        const revisionCount = question.revisions?.length || 0
-
-                        const nextInterval =
-                            revisionCount === 0 ? 3 :
-                            revisionCount === 1 ? 7 : 15
-
-                        return (
-                            <div
-                                key={question._id}
-                                style={{
-                                    padding: '24px',
-                                    marginTop: '20px',
-                                    borderRadius: '15px',
-                                    background: 'rgba(184,160,232,0.06)',
-                                    border: '1px solid rgba(184,160,232,0.16)'
-                                }}
-                            >
-
-                                {/* Question heading */}
-                                <div style={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    flexWrap: 'wrap',
-                                    gap: '12px',
-                                    marginBottom: '18px'
-                                }}>
-                                    <span className="panel-eyebrow">
-                                        QUESTION {String(index + 1).padStart(2, '0')}
-                                    </span>
-
-                                    <span className="difficulty-tag hard">
-                                        Due Today
-                                    </span>
-                                </div>
-
-                                <h3 style={{
-                                    color: '#F1ECF8',
-                                    fontSize: '21px',
-                                    marginBottom: '12px'
-                                }}>
-                                    {question.title}
-                                </h3>
-
-                                {/* Topic and difficulty */}
-                                <div className="due-meta">
-                                    <span>{question.topic}</span>
-
-                                    <span className={`difficulty-tag ${question.difficulty}`}>
-                                        {question.difficulty}
-                                    </span>
-                                </div>
-
-                                <div style={{
-                                    borderTop: '1px solid rgba(184,160,232,0.15)',
-                                    margin: '22px 0'
-                                }} />
-
-                                {/* Revision details */}
-                                <h4 style={{
-                                    color: '#D8CBEA',
-                                    marginBottom: '16px'
-                                }}>
-                                    Revision Details
-                                </h4>
-
-                                <div style={{
-                                    display: 'grid',
-                                    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                                    gap: '18px'
-                                }}>
-
-                                    <div>
-                                        <p className="panel-eyebrow">
-                                            SOLVED ON
-                                        </p>
-
-                                        <strong>
-                                            {formatDate(question.solvedOn)}
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <p className="panel-eyebrow">
-                                            REVISION DUE
-                                        </p>
-
-                                        <strong>
-                                            {formatDate(question.nextRevision)}
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <p className="panel-eyebrow">
-                                            REVISIONS COMPLETED
-                                        </p>
-
-                                        <strong>
-                                            {revisionCount}
-                                        </strong>
-                                    </div>
-
-                                    <div>
-                                        <p className="panel-eyebrow">
-                                            NEXT INTERVAL
-                                        </p>
-
-                                        <strong>
-                                            {nextInterval} days
-                                        </strong>
-                                    </div>
-
-                                </div>
-
-                                {/* Question link */}
-                                {question.link && (
-                                    <div style={{ marginTop: '22px' }}>
-                                        <p className="panel-eyebrow">
-                                            QUESTION LINK
-                                        </p>
-
-                                        <a
-                                            href={question.link}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            style={{
-                                                color: '#C9B5F2',
-                                                fontSize: '14px'
-                                            }}
-                                        >
-                                            Open Coding Question ↗
-                                        </a>
-                                    </div>
-                                )}
-
-                                {/* Notes */}
-                                {question.notes && (
-                                    <div style={{
-                                        marginTop: '20px',
-                                        padding: '15px',
-                                        background: 'rgba(0,0,0,0.12)',
-                                        borderRadius: '10px'
-                                    }}>
-                                        <p className="panel-eyebrow">
-                                            YOUR NOTES
-                                        </p>
-
-                                        <p style={{
-                                            color: '#D5CADD',
-                                            fontSize: '14px',
-                                            lineHeight: '1.6',
-                                            margin: '8px 0 0'
-                                        }}>
-                                            {question.notes}
-                                        </p>
-                                    </div>
-                                )}
-
-                                {/* Previous revision history */}
-                                {revisionCount > 0 && (
-                                    <div style={{ marginTop: '20px' }}>
-                                        <p className="panel-eyebrow">
-                                            REVISION HISTORY
-                                        </p>
-
-                                        <div style={{
-                                            display: 'flex',
-                                            flexWrap: 'wrap',
-                                            gap: '8px',
-                                            marginTop: '10px'
-                                        }}>
-                                            {question.revisions.map((date, i) => (
-                                                <span
-                                                    key={i}
-                                                    style={{
-                                                        padding: '7px 12px',
-                                                        borderRadius: '8px',
-                                                        background: 'rgba(168,216,203,0.1)',
-                                                        color: '#A8D8CB',
-                                                        fontSize: '12px'
-                                                    }}
-                                                >
-                                                    Revision {i + 1}: {formatDate(date)}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Action */}
-                                <button
-                                    type="button"
-                                    disabled={revisingId === question._id}
-                                    onClick={() => markRevised(question._id)}
-                                    style={{
-                                        width: '100%',
-                                        marginTop: '24px',
-                                        padding: '13px',
-                                        background: 'rgba(168,216,203,0.12)',
-                                        color: '#A8D8CB',
-                                        border: '1px solid rgba(168,216,203,0.25)',
-                                        borderRadius: '10px',
-                                        fontSize: '14px',
-                                        fontWeight: '600',
-                                        cursor: 'pointer',
-                                        opacity: revisingId === question._id ? 0.6 : 1
-                                    }}
-                                >
-                                    {revisingId === question._id
-                                        ? 'Saving Revision...'
-                                        : '✓ Mark as Revised'}
-                                </button>
-
+                        {loading ? (
+                            <div className="empty-state">
+                                <p>Loading questions...</p>
                             </div>
-                        )
-                    })}
+                        ) : error ? (
+                            <div className="empty-state">
+                                <p>{error}</p>
+                            </div>
+                        ) : questions.length === 0 ? (
+                            <div className="empty-state" style={{
+                                minHeight: '180px'
+                            }}>
+                                <div className="empty-icon">
+                                    ✓
+                                </div>
 
-                </section>
+                                <p>You're all caught up!</p>
 
+                                <span>
+                                    No questions are due for revision today.
+                                </span>
+                            </div>
+                        ) : (
+                            questions.map((question, index) => {
+                                const revisionCount = question.revisions?.length || 0
+
+                                const nextInterval =
+                                    revisionCount === 0 ? 3 :
+                                    revisionCount === 1 ? 7 : 15
+
+                                return (
+                                    <ReviseCard
+                                        key={question._id}
+                                        question={question}
+                                        index={index}
+                                        formatDate={formatDate}
+                                        revisionCount={revisionCount}
+                                        nextInterval={nextInterval}
+                                        revisingId={revisingId}
+                                        markRevised={markRevised}
+                                    />
+                                )
+                            })
+                        )}
+
+                    </section>
+                </div>
             </main>
-
-        </div>
+        </>
     )
 }
 

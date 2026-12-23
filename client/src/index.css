@@ -38,7 +38,6 @@ select {
     cursor: pointer;
 }
 
-/* Normal text should not show a hand pointer */
 h1, h2, h3, h4, h5, h6,
 p, span, label, div {
     cursor: inherit;
@@ -558,11 +557,6 @@ body:has(.aurora-sidebar) {
     margin: 7px 0 0;
 }
 
-.panel-eyebrow {
-    font-size: 10px;
-    letter-spacing: 1.5px;
-}
-
 .panel-action {
     color: #C9B5F2;
     font-size: 14px;
@@ -1058,5 +1052,87 @@ body:has(.aurora-sidebar) {
 
     .streak-highlight {
         display: none;
+    }
+}
+
+/* =====================================
+   REVISE TODAY PAGE
+   ORIGINAL CENTERED LAYOUT
+===================================== */
+
+.page-container {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 50px 30px;
+    box-sizing: border-box;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-header h1 {
+    color: #F4EFFB;
+    font-size: 34px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    margin: 25px 0;
+}
+
+.page-header p {
+    color: #B8ADC9;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.panel {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.panel-header {
+    display: block;
+    margin-bottom: 22px;
+}
+
+.panel-header h2 {
+    color: #F0EAF7;
+    font-size: 22px;
+    margin: 24px 0;
+}
+
+.count-badge {
+    display: inline-block;
+    color: #C5B9D0;
+    font-size: 14px;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+@media (max-width: 900px) {
+    .page-container {
+        padding: 90px 25px 35px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-container {
+        padding: 85px 16px 30px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+    }
+
+    .panel-header h2 {
+        font-size: 20px;
     }
 }
