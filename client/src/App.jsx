@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 
@@ -13,6 +12,8 @@ import AddQuestion from './pages/AddQuestion'
 import ReviseToday from './pages/ReviseToday'
 import Companies from './pages/Companies'
 import ImportQuestionsPage from './pages/ImportQuestionsPage'
+import ResumesPage from './pages/ResumesPage'
+import GroupPage from './pages/GroupPage'
 
 import MockInterviewPage from './pages/MockInterviewPage'
 import SessionReport from './pages/SessionReport'
@@ -56,11 +57,23 @@ function App() {
                     {/* Protected Routes */}
                     <Route element={<ProtectedRoute />}>
                         <Route path="/" element={<Dashboard />} />
+
+                        {/* Questions */}
                         <Route path="/questions" element={<Questions />} />
                         <Route path="/questions/new" element={<AddQuestion />} />
+
+                        {/* Revision */}
                         <Route path="/revise" element={<ReviseToday />} />
                         <Route path="/revise-today" element={<ReviseToday />} />
+
+                        {/* Companies */}
                         <Route path="/companies" element={<Companies />} />
+
+                        {/* Resumes */}
+                        <Route path="/resumes" element={<ResumesPage />} />
+
+                        {/* Study Groups & Leaderboard */}
+                        <Route path="/groups" element={<GroupPage />} />
 
                         {/* Import Questions */}
                         <Route path="/import" element={<ImportQuestionsPage />} />

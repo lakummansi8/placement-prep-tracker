@@ -1,14 +1,18 @@
 
 const StatCard = ({ title, count, color, description }) => {
     return (
-        <div style={{
-            background: '#30283F',
-            border: '1px solid rgba(184,160,232,0.15)',
-            borderRadius: '15px',
-            padding: '22px',
-            minWidth: 0,
-            boxShadow: '0 8px 25px rgba(0,0,0,0.12)'
-        }}>
+        <div
+            className="aurora-stat-card"
+            style={{
+                background: '#30283F',
+                border: '1px solid rgba(184,160,232,0.15)',
+                borderRadius: '15px',
+                padding: '22px',
+                minWidth: 0,
+                boxShadow: '0 8px 25px rgba(0,0,0,0.12)',
+                '--card-accent': color
+            }}
+        >
             <p style={{
                 color: '#C5B9D0',
                 fontSize: '13px',

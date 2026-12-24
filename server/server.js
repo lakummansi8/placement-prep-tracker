@@ -1,4 +1,3 @@
-
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
@@ -9,6 +8,8 @@ import companyRoutes from './routes/companyRoutes.js'
 import questionRoutes from './routes/questionRoutes.js'
 import importRoutes from './routes/importRoutes.js'
 import mockSessionRoutes from './routes/mockSessionRoutes.js'
+import resumeRoutes from './routes/resumeRoutes.js'
+import groupRoutes from './routes/groupRoutes.js'
 
 import errorHandler from './middleware/errorHandler.js'
 
@@ -31,6 +32,8 @@ app.use('/api/companies', companyRoutes)
 app.use('/api', questionRoutes)
 app.use('/api/import', importRoutes)
 app.use('/api/mock-sessions', mockSessionRoutes)
+app.use('/api/resumes', resumeRoutes)
+app.use('/api/groups', groupRoutes)
 
 // Error Handler
 app.use(errorHandler)

@@ -1,6 +1,21 @@
 
 import mongoose from 'mongoose'
 
+const companyTopicSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    weight: {
+        type: Number,
+        required: true,
+        min: 1,
+        max: 5
+    }
+}, { _id: false })
+
 const companySchema = new mongoose.Schema({
 
     userId: {
@@ -24,6 +39,17 @@ const companySchema = new mongoose.Schema({
     rounds: {
         type: [String],
         default: []
+    },
+
+    topics: {
+        type: [companyTopicSchema],
+        default: []
+    },
+
+    resumeId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Resume',
+        default: null
     },
 
     applyBy: {

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -26,6 +25,8 @@ const Navbar = () => {
         { name: 'Add Question', path: '/questions/new', icon: '+' },
         { name: 'Revise Today', path: '/revise', icon: '↻' },
         { name: 'Companies', path: '/companies', icon: '▣' },
+        { name: 'Resumes', path: '/resumes', icon: '▤' },
+        { name: 'Study Groups', path: '/groups', icon: '♧' },
         { name: 'Import Questions', path: '/import', icon: '⇧' }
     ]
 
@@ -46,6 +47,22 @@ const Navbar = () => {
 
     return (
         <>
+            {/* Hide scrollbar but keep scrolling enabled */}
+            <style>
+                {`
+                    .aurora-sidebar-links {
+                        scrollbar-width: none;
+                        -ms-overflow-style: none;
+                    }
+
+                    .aurora-sidebar-links::-webkit-scrollbar {
+                        display: none;
+                        width: 0;
+                        height: 0;
+                    }
+                `}
+            </style>
+
             {/* Mobile top bar */}
             <div className="aurora-mobile-topbar">
                 <button
@@ -73,18 +90,40 @@ const Navbar = () => {
             )}
 
             {/* Sidebar */}
-            <aside className={`aurora-sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
+            <aside
+                className={`aurora-sidebar ${menuOpen ? 'sidebar-open' : ''}`}
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    height: '100vh',
+                    height: '100dvh',
+                    overflow: 'hidden'
+                }}
+            >
+                {/* Fixed Top Section */}
+                <div style={{ flexShrink: 0 }}>
+                    <Link to="/" className="aurora-brand aurora-sidebar-brand">
+                        <span className="brand-mark">P</span>
+                        <span>Placement Prep</span>
+                    </Link>
 
-                <Link to="/" className="aurora-brand aurora-sidebar-brand">
-                    <span className="brand-mark">P</span>
-                    <span>Placement Prep</span>
-                </Link>
-
-                <div className="aurora-sidebar-label">
-                    WORKSPACE
+                    <div className="aurora-sidebar-label">
+                        WORKSPACE
+                    </div>
                 </div>
 
-                <nav className="aurora-sidebar-links">
+                {/* Scrollable Navigation Links */}
+                <nav
+                    className="aurora-sidebar-links"
+                    style={{
+                        flex: '1 1 auto',
+                        minHeight: 0,
+                        overflowY: 'auto',
+                        overflowX: 'hidden',
+                        scrollbarWidth: 'none',
+                        msOverflowStyle: 'none'
+                    }}
+                >
                     {links.map((link) => {
                         const active = isActive(link.path)
 
@@ -101,14 +140,23 @@ const Navbar = () => {
                                 <span>{link.name}</span>
 
                                 {link.name === 'Add Question' && (
-                                    <span className="aurora-add-indicator">NEW</span>
+                                    <span className="aurora-add-indicator">
+                                        NEW
+                                    </span>
                                 )}
                             </Link>
                         )
                     })}
                 </nav>
 
-                <div className="aurora-sidebar-bottom">
+                {/* Fixed Bottom Profile and Logout */}
+                <div
+                    className="aurora-sidebar-bottom"
+                    style={{
+                        flexShrink: 0,
+                        marginTop: 0
+                    }}
+                >
                     <div className="aurora-profile">
                         <div className="user-avatar">
                             {(user?.name || 'S').charAt(0).toUpperCase()}
@@ -133,7 +181,6 @@ const Navbar = () => {
                         Logout
                     </button>
                 </div>
-
             </aside>
         </>
     )

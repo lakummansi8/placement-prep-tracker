@@ -5,7 +5,8 @@ import {
     getCompanies,
     createCompany,
     updateCompany,
-    deleteCompany
+    deleteCompany,
+    getCompanyReadiness
 } from '../controllers/companyController.js'
 
 import {
@@ -25,6 +26,9 @@ router.get('/', getCompanies)
 
 // Create a company
 router.post('/', createCompany)
+
+// Get company readiness
+router.get('/:id/readiness', getCompanyReadiness)
 
 // Get interview questions for a company
 router.get('/:id/questions', getInterviewQuestions)

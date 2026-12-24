@@ -135,6 +135,11 @@ const CompanyCard = ({ company, onEdit, onDelete }) => {
                         ? new Date(`${String(company.applyBy).split('T')[0]}T00:00:00`).toLocaleDateString()
                         : 'Not specified'}
                 </p>
+
+                <p style={{ margin: 0 }}>
+                    <span style={{ color: '#D5A5CB' }}>Required Topics:</span>{' '}
+                    {company.topics?.length || 0}
+                </p>
             </div>
 
             <div style={{
@@ -163,12 +168,31 @@ const CompanyCard = ({ company, onEdit, onDelete }) => {
             </div>
 
             <Link
-                to={`/companies/${company._id}/mock-interview`}
+                to={`/companies/${company._id}/readiness`}
                 style={{
                     display: 'block',
                     textAlign: 'center',
                     textDecoration: 'none',
                     marginTop: '15px',
+                    padding: '10px 12px',
+                    borderRadius: '9px',
+                    border: '1px solid rgba(184,160,232,0.35)',
+                    background: 'rgba(184,160,232,0.12)',
+                    color: '#D8C8F2',
+                    fontSize: '13px',
+                    fontWeight: '700'
+                }}
+            >
+                 View Readiness
+            </Link>
+
+            <Link
+                to={`/companies/${company._id}/mock-interview`}
+                style={{
+                    display: 'block',
+                    textAlign: 'center',
+                    textDecoration: 'none',
+                    marginTop: '9px',
                     padding: '10px 12px',
                     borderRadius: '9px',
                     border: '1px solid rgba(168,216,203,0.3)',
@@ -178,7 +202,7 @@ const CompanyCard = ({ company, onEdit, onDelete }) => {
                     fontWeight: '700'
                 }}
             >
-                ✦ Mock Interview
+                Mock Interview
             </Link>
 
             <div style={{

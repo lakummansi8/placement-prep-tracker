@@ -17,6 +17,13 @@ const DuplicateReport = ({ report, onReset }) => {
             marginTop: '30px',
             color: '#F3F0FF'
         },
+        header: {
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '16px',
+            flexWrap: 'wrap'
+        },
         heading: {
             fontSize: '24px',
             fontWeight: '700',
@@ -38,7 +45,8 @@ const DuplicateReport = ({ report, onReset }) => {
             border: '1px solid #39304F',
             borderRadius: '16px',
             padding: '20px',
-            boxShadow: '0 8px 25px rgba(0,0,0,0.15)'
+            boxShadow: '0 8px 25px rgba(0,0,0,0.15)',
+            transition: 'all 0.25s ease'
         },
         cardLabel: {
             color: '#AAA1C0',
@@ -71,16 +79,33 @@ const DuplicateReport = ({ report, onReset }) => {
             borderRadius: '12px',
             padding: '14px 16px'
         },
+        invalidItem: {
+            background: 'rgba(242,139,157,0.07)',
+            border: '1px solid rgba(242,139,157,0.28)',
+            borderRadius: '12px',
+            padding: '14px 16px'
+        },
         itemTitle: {
             fontSize: '14px',
             fontWeight: '600',
             color: '#F2EDFF',
             margin: '0 0 7px'
         },
+        invalidTitle: {
+            fontSize: '14px',
+            fontWeight: '600',
+            color: '#FDA4AF',
+            margin: '0 0 7px'
+        },
         itemDetails: {
             fontSize: '13px',
             color: '#AAA2BD',
             margin: 0
+        },
+        invalidDetails: {
+            fontSize: '13px',
+            color: '#F28B9D',
+            margin: '4px 0 0'
         },
         empty: {
             color: '#A9A1BD',
@@ -91,7 +116,6 @@ const DuplicateReport = ({ report, onReset }) => {
             margin: 0
         },
         button: {
-            alignSelf: 'flex-start',
             padding: '13px 23px',
             border: 'none',
             borderRadius: '11px',
@@ -101,12 +125,13 @@ const DuplicateReport = ({ report, onReset }) => {
             fontWeight: '700',
             cursor: 'pointer',
             boxShadow: '0 5px 18px rgba(167,139,250,0.2)',
-            transition: '0.2s ease'
+            transition: 'all 0.2s ease',
+            whiteSpace: 'nowrap'
         }
     }
 
     const SummaryCard = ({ label, value, color }) => (
-        <div style={styles.summaryCard}>
+        <div className="duplicate-summary-card" style={styles.summaryCard}>
             <p style={styles.cardLabel}>{label}</p>
             <h2 style={{ ...styles.cardNumber, color }}>{value}</h2>
         </div>
@@ -114,153 +139,198 @@ const DuplicateReport = ({ report, onReset }) => {
 
     return (
         <div style={styles.container}>
+            <style>{`
+                .duplicate-report .import-more-button:hover {
+                    filter: brightness(1.12);
+                    opacity: 0.9;
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 22px rgba(167,139,250,0.35);
+                }
 
-            {/* Report Heading */}
-            <div>
-                <h2 style={styles.heading}>Import Report</h2>
-                <p style={styles.subtitle}>
-                    Here's a summary of your question import.
-                </p>
-            </div>
+                .duplicate-report .import-more-button:active {
+                    transform: scale(0.98);
+                }
 
-            {/* Summary Cards */}
-            <div style={styles.summaryGrid}>
-                <SummaryCard
-                    label="Total Rows"
-                    value={summary.totalRows ?? 0}
-                    color="#C4B5FD"
-                />
+                .duplicate-report .duplicate-summary-card:hover {
+                    transform: translateY(-4px);
+                    border-color: rgba(184,160,232,0.35);
+                    box-shadow:
+                        0 14px 30px rgba(0,0,0,0.22),
+                        0 0 20px rgba(184,160,232,0.10);
+                }
 
-                <SummaryCard
-                    label="Successfully Imported"
-                    value={summary.imported ?? 0}
-                    color="#6EE7B7"
-                />
+                @media (max-width: 600px) {
+                    .duplicate-report .report-header {
+                        align-items: flex-start !important;
+                        flex-direction: column !important;
+                    }
 
-                <SummaryCard
-                    label="Duplicates"
-                    value={summary.duplicates ?? 0}
-                    color="#FBBF91"
-                />
+                    .duplicate-report .import-more-button {
+                        width: 100%;
+                    }
 
-                <SummaryCard
-                    label="Invalid Rows"
-                    value={summary.invalid ?? 0}
-                    color="#FDA4AF"
-                />
-            </div>
+                    .duplicate-report .report-panel {
+                        padding: 18px !important;
+                    }
+                }
+            `}</style>
 
-            {/* Successfully Imported Questions */}
-            <div style={styles.panel}>
-                <div>
-                    <h3 style={styles.panelHeading}>
-                        <span style={{ color: '#6EE7B7' }}>✓ </span>
-                        Successfully Imported Questions
-                    </h3>
-                    <p style={styles.subtitle}>
-                        {importedQuestions.length} questions added to your tracker
-                    </p>
+            <div className="duplicate-report" style={{ display: 'contents' }}>
+
+                {/* Report Heading and Import More Button */}
+                <div className="report-header" style={styles.header}>
+                    <div>
+                        <h2 style={styles.heading}>Import Report</h2>
+                        <p style={styles.subtitle}>
+                            Here's a summary of your question import.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="import-more-button"
+                        onClick={onReset}
+                        style={styles.button}
+                    >
+                        + Import More Questions
+                    </button>
                 </div>
 
-                {importedQuestions.length === 0 ? (
-                    <p style={styles.empty}>No new questions imported.</p>
-                ) : (
-                    importedQuestions.map((question, index) => (
-                        <div
-                            key={question._id || index}
-                            style={styles.item}
-                        >
-                            <p style={styles.itemTitle}>
-                                {question.title}
-                            </p>
-                            <p style={styles.itemDetails}>
-                                {question.topic} · {question.difficulty}
-                            </p>
-                        </div>
-                    ))
-                )}
-            </div>
+                {/* Summary Cards */}
+                <div style={styles.summaryGrid}>
+                    <SummaryCard
+                        label="Total Rows"
+                        value={summary.totalRows ?? 0}
+                        color="#C4B5FD"
+                    />
 
-            {/* Duplicate Questions */}
-            <div style={styles.panel}>
-                <h3 style={styles.panelHeading}>
-                    <span style={{ color: '#FBBF91' }}>↻ </span>
-                    Duplicate Questions
-                </h3>
+                    <SummaryCard
+                        label="Successfully Imported"
+                        value={summary.imported ?? 0}
+                        color="#6EE7B7"
+                    />
 
-                {duplicates.length === 0 ? (
-                    <p style={styles.empty}>No duplicates found.</p>
-                ) : (
-                    duplicates.map((item, index) => (
-                        <div key={index} style={styles.item}>
-                            <p style={styles.itemTitle}>
-                                {item.title || 'Untitled question'}
-                            </p>
-                            <p style={styles.itemDetails}>
-                                Row: {item.row ?? '-'}
-                            </p>
-                            <p style={styles.itemDetails}>
-                                {item.reason || 'Duplicate question'}
-                            </p>
-                        </div>
-                    ))
-                )}
-            </div>
+                    <SummaryCard
+                        label="Duplicates"
+                        value={summary.duplicates ?? 0}
+                        color="#FBBF91"
+                    />
 
-            {/* Invalid Rows */}
-            <div style={styles.panel}>
-                <h3 style={styles.panelHeading}>
-                    <span style={{ color: '#FDA4AF' }}>!</span>
-                    {' '}Invalid Rows
-                </h3>
+                    <SummaryCard
+                        label="Invalid Rows"
+                        value={summary.invalid ?? invalidRows.length}
+                        color="#FDA4AF"
+                    />
+                </div>
 
-                {invalidRows.length === 0 ? (
-                    <p style={styles.empty}>No invalid rows found.</p>
-                ) : (
-                    invalidRows.map((item, index) => (
-                        <div key={index} style={styles.item}>
-                            <p style={styles.itemTitle}>
-                                {item.title || 'Untitled question'}
-                            </p>
-                            <p style={styles.itemDetails}>
-                                Row: {item.row ?? '-'}
-                            </p>
-                            <p style={styles.itemDetails}>
-                                {item.reason || 'Invalid data'}
-                            </p>
-                        </div>
-                    ))
-                )}
-            </div>
+                {/* Successfully Imported Questions */}
+                <div className="report-panel" style={styles.panel}>
+                    <div>
+                        <h3 style={styles.panelHeading}>
+                            <span style={{ color: '#6EE7B7' }}>✓ </span>
+                            Successfully Imported Questions
+                        </h3>
 
-            {/* Import More Button */}
-            <div
-                style={{
-                    display: 'flex',
-                    justifyContent: 'flex-start',
-                    paddingTop: '5px',
-                    paddingBottom: '15px'
-                }}
-            >
-                <button
-                    type="button"
-                    onClick={onReset}
-                    style={styles.button}
-                    onMouseEnter={(e) => {
-                        e.currentTarget.style.transform = 'translateY(-2px)'
-                        e.currentTarget.style.boxShadow =
-                            '0 8px 22px rgba(167,139,250,0.35)'
-                    }}
-                    onMouseLeave={(e) => {
-                        e.currentTarget.style.transform = 'translateY(0)'
-                        e.currentTarget.style.boxShadow =
-                            '0 5px 18px rgba(167,139,250,0.2)'
+                        <p style={styles.subtitle}>
+                            {importedQuestions.length} questions added to your tracker
+                        </p>
+                    </div>
+
+                    {importedQuestions.length === 0 ? (
+                        <p style={styles.empty}>
+                            No new questions imported.
+                        </p>
+                    ) : (
+                        importedQuestions.map((question, index) => (
+                            <div
+                                key={question._id || index}
+                                style={styles.item}
+                            >
+                                <p style={styles.itemTitle}>
+                                    {question.title}
+                                </p>
+
+                                <p style={styles.itemDetails}>
+                                    {question.topic} · {question.difficulty}
+                                </p>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* Duplicate Questions */}
+                <div className="report-panel" style={styles.panel}>
+                    <h3 style={styles.panelHeading}>
+                        <span style={{ color: '#FBBF91' }}>↻ </span>
+                        Duplicate Questions
+                    </h3>
+
+                    {duplicates.length === 0 ? (
+                        <p style={styles.empty}>
+                            No duplicates found.
+                        </p>
+                    ) : (
+                        duplicates.map((item, index) => (
+                            <div key={index} style={styles.item}>
+                                <p style={styles.itemTitle}>
+                                    {item.title || 'Untitled question'}
+                                </p>
+
+                                <p style={styles.itemDetails}>
+                                    Row: {item.row ?? '-'}
+                                </p>
+
+                                <p style={styles.itemDetails}>
+                                    {item.reason || 'Duplicate question'}
+                                </p>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* Invalid Rows - Red Warning Section */}
+                <div
+                    className="report-panel"
+                    style={{
+                        ...styles.panel,
+                        border: '1px solid rgba(242,139,157,0.25)'
                     }}
                 >
-                    + Import More Questions
-                </button>
-            </div>
+                    <h3 style={{
+                        ...styles.panelHeading,
+                        color: '#FDA4AF'
+                    }}>
+                        <span>⚠ </span>
+                        Invalid Rows
+                    </h3>
 
+                    {invalidRows.length === 0 ? (
+                        <p style={styles.empty}>
+                            No invalid rows found.
+                        </p>
+                    ) : (
+                        invalidRows.map((item, index) => (
+                            <div
+                                key={index}
+                                style={styles.invalidItem}
+                            >
+                                <p style={styles.invalidTitle}>
+                                    {item.title || 'Untitled question'}
+                                </p>
+
+                                <p style={styles.invalidDetails}>
+                                    Row: {item.row ?? '-'}
+                                </p>
+
+                                <p style={styles.invalidDetails}>
+                                    {item.reason || 'Invalid data'}
+                                </p>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+            </div>
         </div>
     )
 }

@@ -540,6 +540,20 @@ body:has(.aurora-sidebar) {
     border: 1px solid rgba(184, 160, 232, 0.15);
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.14);
     backdrop-filter: blur(12px);
+
+    /* NEW: Smooth dashboard panel hover */
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.aurora-panel:hover {
+    transform: translateY(-4px);
+    border-color: rgba(184, 160, 232, 0.28);
+    box-shadow:
+        0 16px 38px rgba(0, 0, 0, 0.22),
+        0 0 24px rgba(184, 160, 232, 0.10);
 }
 
 .panel-heading {
@@ -563,10 +577,12 @@ body:has(.aurora-sidebar) {
     font-weight: 650;
     text-decoration: none;
     white-space: nowrap;
+    transition: color 0.2s ease, opacity 0.2s ease;
 }
 
 .panel-action:hover {
     color: #FFFFFF;
+    opacity: 0.8;
 }
 
 .empty-state {
@@ -868,6 +884,51 @@ body:has(.aurora-sidebar) {
     padding: 8px 13px;
     cursor: pointer;
     font-size: 13px;
+}
+
+/* =====================================
+   GLOBAL BUTTON HOVER EFFECTS
+===================================== */
+
+/* Smooth transition for all buttons */
+button {
+    transition:
+        filter 0.2s ease,
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* Slight fade and brightness on hover */
+button:hover:not(:disabled) {
+    filter: brightness(1.12);
+    opacity: 0.88;
+}
+
+/* Small press effect on click */
+button:active:not(:disabled) {
+    filter: brightness(0.96);
+    transform: scale(0.98);
+}
+
+/* Disabled buttons remain unchanged */
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+button:disabled:hover {
+    filter: none;
+    transform: none;
+}
+
+/* Keyboard accessibility */
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #B8A0E8;
+    outline-offset: 3px;
 }
 
 /* =====================================

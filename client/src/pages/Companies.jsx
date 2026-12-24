@@ -1,17 +1,22 @@
 
 import { useEffect, useState } from 'react'
+import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 import API from '../api/axios'
 import Navbar from '../components/Navbar'
 import CompanyCard from '../components/CompanyCard'
+import ReadinessGauge from '../components/ReadinessGauge'
+import WeakTopicList from '../components/WeakTopicList'
 
 const initialForm = {
     name: '',
     role: '',
     rounds: '',
     applyBy: '',
-    status: 'preparing'
+    status: 'preparing',
+    resumeId: '',
+    topics: [{ name: '', weight: 3 }]
 }
 
 const statusOptions = [
@@ -23,13 +28,20 @@ const statusOptions = [
 ]
 
 function Companies() {
+    const { companyId } = useParams()
+
     const [companies, setCompanies] = useState([])
+    const [resumes, setResumes] = useState([])
     const [showForm, setShowForm] = useState(false)
     const [editingId, setEditingId] = useState(null)
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
     const [formData, setFormData] = useState(initialForm)
+
+    const [readiness, setReadiness] = useState(null)
+    const [readinessLoading, setReadinessLoading] = useState(false)
+    const [readinessError, setReadinessError] = useState('')
 
     const fetchCompanies = async () => {
         try {
@@ -44,9 +56,41 @@ function Companies() {
         }
     }
 
+    const fetchResumes = async () => {
+        try {
+            const response = await API.get('/resumes')
+            setResumes(Array.isArray(response.data) ? response.data : [])
+        } catch (err) {
+            toast.error(
+                err.response?.data?.message || 'Failed to load resume versions.'
+            )
+        }
+    }
+
+    const fetchReadiness = async () => {
+        try {
+            setReadinessLoading(true)
+            setReadinessError('')
+
+            const response = await API.get(`/companies/${companyId}/readiness`)
+            setReadiness(response.data)
+        } catch (err) {
+            setReadinessError(
+                err.response?.data?.message || 'Failed to load company readiness.'
+            )
+        } finally {
+            setReadinessLoading(false)
+        }
+    }
+
     useEffect(() => {
-        fetchCompanies()
-    }, [])
+        if (companyId) {
+            fetchReadiness()
+        } else {
+            fetchCompanies()
+            fetchResumes()
+        }
+    }, [companyId])
 
     const handleChange = (e) => {
         setFormData({
@@ -55,8 +99,39 @@ function Companies() {
         })
     }
 
+    const handleTopicChange = (index, field, value) => {
+        const updatedTopics = [...formData.topics]
+
+        updatedTopics[index] = {
+            ...updatedTopics[index],
+            [field]: value
+        }
+
+        setFormData({
+            ...formData,
+            topics: updatedTopics
+        })
+    }
+
+    const addTopic = () => {
+        setFormData({
+            ...formData,
+            topics: [...formData.topics, { name: '', weight: 3 }]
+        })
+    }
+
+    const removeTopic = (index) => {
+        setFormData({
+            ...formData,
+            topics: formData.topics.filter((_, i) => i !== index)
+        })
+    }
+
     const resetForm = () => {
-        setFormData(initialForm)
+        setFormData({
+            ...initialForm,
+            topics: [{ name: '', weight: 3 }]
+        })
         setEditingId(null)
         setShowForm(false)
         setError('')
@@ -70,10 +145,17 @@ function Companies() {
         try {
             const data = {
                 ...formData,
+                resumeId: formData.resumeId || null,
                 rounds: formData.rounds
                     .split(',')
                     .map(round => round.trim())
-                    .filter(Boolean)
+                    .filter(Boolean),
+                topics: formData.topics
+                    .filter(topic => topic.name.trim())
+                    .map(topic => ({
+                        name: topic.name.trim(),
+                        weight: Number(topic.weight)
+                    }))
             }
 
             if (editingId) {
@@ -101,7 +183,14 @@ function Companies() {
             role: company.role || '',
             rounds: company.rounds?.join(', ') || '',
             applyBy: company.applyBy ? company.applyBy.split('T')[0] : '',
-            status: company.status || 'preparing'
+            status: company.status || 'preparing',
+            resumeId: company.resumeId?._id || company.resumeId || '',
+            topics: company.topics?.length
+                ? company.topics.map(topic => ({
+                    name: topic.name || '',
+                    weight: topic.weight || 3
+                }))
+                : [{ name: '', weight: 3 }]
         })
 
         setEditingId(company._id)
@@ -224,6 +313,101 @@ function Companies() {
         transition: 'all 0.2s ease'
     }
 
+    if (companyId) {
+        const score =
+            readiness?.readinessScore ?? readiness?.score ?? 0
+
+        const topics = readiness?.topics || []
+
+        return (
+            <div className="aurora-dashboard">
+                <Navbar />
+
+                <main className="dashboard-content">
+                    <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
+
+                        <Link
+                            to="/companies"
+                            style={{
+                                display: 'inline-block',
+                                color: '#B8A0E8',
+                                textDecoration: 'none',
+                                marginBottom: '25px',
+                                fontSize: '14px',
+                                fontWeight: '600'
+                            }}
+                        >
+                            ← Back to Companies
+                        </Link>
+
+                        <div style={{ marginBottom: '30px' }}>
+                            <p className="dashboard-eyebrow">
+                                CAREER TRACKER
+                            </p>
+
+                            <h1 style={{
+                                fontSize: '32px',
+                                fontWeight: '700',
+                                color: '#F0EAF7',
+                                margin: '8px 0',
+                                letterSpacing: '-0.8px'
+                            }}>
+                                Company Readiness
+                            </h1>
+
+                            <p style={{
+                                color: '#BDB0D0',
+                                fontSize: '14px'
+                            }}>
+                                Check your preparation against the company's required topics.
+                            </p>
+                        </div>
+
+                        {readinessLoading && (
+                            <p className="aurora-loading">
+                                Calculating readiness...
+                            </p>
+                        )}
+
+                        {readinessError && (
+                            <p className="dashboard-error">
+                                {readinessError}
+                            </p>
+                        )}
+
+                        {!readinessLoading && readiness && (
+                            <>
+                                <ReadinessGauge score={score} />
+
+                                <section
+                                    className="aurora-panel"
+                                    style={{
+                                        padding: '25px',
+                                        borderRadius: '16px',
+                                        marginTop: '24px'
+                                    }}
+                                >
+                                    <p className="dashboard-eyebrow">
+                                        PREPARATION ANALYSIS
+                                    </p>
+
+                                    <h2 style={{
+                                        color: '#F0EAF7',
+                                        margin: '8px 0 20px'
+                                    }}>
+                                        Topic-wise Strength
+                                    </h2>
+
+                                    <WeakTopicList topics={topics} />
+                                </section>
+                            </>
+                        )}
+                    </div>
+                </main>
+            </div>
+        )
+    }
+
     return (
         <div className="aurora-dashboard">
             <Navbar />
@@ -261,7 +445,10 @@ function Companies() {
                                 if (showForm) {
                                     resetForm()
                                 } else {
-                                    setFormData(initialForm)
+                                    setFormData({
+                                        ...initialForm,
+                                        topics: [{ name: '', weight: 3 }]
+                                    })
                                     setEditingId(null)
                                     setError('')
                                     setShowForm(true)
@@ -345,6 +532,170 @@ function Companies() {
                                             onChange={handleChange}
                                         />
                                     </div>
+
+                                    <div>
+                                        <label style={labelStyle}>
+                                            Resume Version Used
+                                        </label>
+
+                                        <select
+                                            style={{
+                                                ...inputStyle,
+                                                colorScheme: 'dark'
+                                            }}
+                                            name="resumeId"
+                                            value={formData.resumeId}
+                                            onChange={handleChange}
+                                        >
+                                            <option value="">
+                                                No resume selected
+                                            </option>
+
+                                            {resumes.map(resume => (
+                                                <option
+                                                    key={resume._id}
+                                                    value={resume._id}
+                                                >
+                                                    {resume.title} — {resume.version}
+                                                </option>
+                                            ))}
+                                        </select>
+
+                                        {resumes.length === 0 && (
+                                            <p style={{
+                                                color: '#BDB0D0',
+                                                fontSize: '12px',
+                                                marginTop: '7px'
+                                            }}>
+                                                Upload a resume first from the Resumes page.
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div style={{
+                                    marginTop: '25px',
+                                    padding: '18px',
+                                    borderRadius: '12px',
+                                    background: 'rgba(184,160,232,0.06)',
+                                    border: '1px solid rgba(184,160,232,0.17)'
+                                }}>
+                                    <div style={{
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center',
+                                        flexWrap: 'wrap',
+                                        gap: '12px',
+                                        marginBottom: '16px'
+                                    }}>
+                                        <div>
+                                            <h3 style={{
+                                                margin: '0 0 5px',
+                                                color: '#F0EAF7',
+                                                fontSize: '16px'
+                                            }}>
+                                                Required Topics
+                                            </h3>
+                                            <p style={{
+                                                margin: 0,
+                                                color: '#BDB0D0',
+                                                fontSize: '12px'
+                                            }}>
+                                                Add the skills this company expects.
+                                            </p>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={addTopic}
+                                            style={{
+                                                ...buttonStyle,
+                                                border: '1px solid rgba(184,160,232,0.35)',
+                                                background: 'rgba(184,160,232,0.12)',
+                                                color: '#D8C8F2'
+                                            }}
+                                        >
+                                            + Add Topic
+                                        </button>
+                                    </div>
+
+                                    {formData.topics.map((topic, index) => (
+                                        <div
+                                            key={index}
+                                            style={{
+                                                display: 'grid',
+                                                gridTemplateColumns: 'minmax(0, 1fr) 120px auto',
+                                                gap: '12px',
+                                                alignItems: 'end',
+                                                marginBottom: '12px'
+                                            }}
+                                        >
+                                            <div>
+                                                <label style={labelStyle}>
+                                                    Topic Name
+                                                </label>
+                                                <input
+                                                    style={inputStyle}
+                                                    placeholder="e.g. JavaScript"
+                                                    value={topic.name}
+                                                    onChange={(e) => handleTopicChange(
+                                                        index,
+                                                        'name',
+                                                        e.target.value
+                                                    )}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label style={labelStyle}>
+                                                    Weight (1–5)
+                                                </label>
+                                                <select
+                                                    style={{
+                                                        ...inputStyle,
+                                                        colorScheme: 'dark'
+                                                    }}
+                                                    value={topic.weight}
+                                                    onChange={(e) => handleTopicChange(
+                                                        index,
+                                                        'weight',
+                                                        e.target.value
+                                                    )}
+                                                >
+                                                    {[1, 2, 3, 4, 5].map(weight => (
+                                                        <option key={weight} value={weight}>
+                                                            {weight}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => removeTopic(index)}
+                                                disabled={formData.topics.length === 1}
+                                                title="Remove topic"
+                                                style={{
+                                                    ...buttonStyle,
+                                                    padding: '11px 13px',
+                                                    border: '1px solid rgba(242,139,157,0.25)',
+                                                    background: 'rgba(242,139,157,0.08)',
+                                                    color: '#F28B9D',
+                                                    opacity: formData.topics.length === 1 ? 0.4 : 1
+                                                }}
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    ))}
+
+                                    <p style={{
+                                        margin: '12px 0 0',
+                                        color: '#A99CB8',
+                                        fontSize: '11px'
+                                    }}>
+                                        Weight 5 = Very important. Weight 1 = Less important.
+                                    </p>
                                 </div>
 
                                 <div style={{ marginTop: '22px' }}>
@@ -462,21 +813,15 @@ function Companies() {
                         )}
 
                         {!loading && companies.length > 0 && (
-                            <div style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-                                gap: '16px'
-                            }}>
-                                <div className="companies-grid">
-                                    {companies.map(company => (
-                                        <CompanyCard
-                                            key={company._id}
-                                            company={company}
-                                            onEdit={handleEdit}
-                                            onDelete={handleDelete}
-                                        />
-                                    ))}
-                                </div>
+                            <div className="companies-grid">
+                                {companies.map(company => (
+                                    <CompanyCard
+                                        key={company._id}
+                                        company={company}
+                                        onEdit={handleEdit}
+                                        onDelete={handleDelete}
+                                    />
+                                ))}
                             </div>
                         )}
 
