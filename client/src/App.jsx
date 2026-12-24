@@ -12,6 +12,10 @@ import Questions from './pages/Questions'
 import AddQuestion from './pages/AddQuestion'
 import ReviseToday from './pages/ReviseToday'
 import Companies from './pages/Companies'
+import ImportQuestionsPage from './pages/ImportQuestionsPage'
+
+import MockInterviewPage from './pages/MockInterviewPage'
+import SessionReport from './pages/SessionReport'
 
 function App() {
     return (
@@ -57,6 +61,21 @@ function App() {
                         <Route path="/revise" element={<ReviseToday />} />
                         <Route path="/revise-today" element={<ReviseToday />} />
                         <Route path="/companies" element={<Companies />} />
+
+                        {/* Import Questions */}
+                        <Route path="/import" element={<ImportQuestionsPage />} />
+
+                        {/* Mock Interview Practice */}
+                        <Route
+                            path="/companies/:companyId/mock-interview"
+                            element={<MockInterviewPage />}
+                        />
+
+                        {/* Mock Interview Report */}
+                        <Route
+                            path="/mock-sessions/:sessionId"
+                            element={<SessionReport />}
+                        />
                     </Route>
 
                     {/* Unknown Routes */}

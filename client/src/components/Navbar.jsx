@@ -25,7 +25,8 @@ const Navbar = () => {
         { name: 'My Questions', path: '/questions', icon: '▤' },
         { name: 'Add Question', path: '/questions/new', icon: '+' },
         { name: 'Revise Today', path: '/revise', icon: '↻' },
-        { name: 'Companies', path: '/companies', icon: '▣' }
+        { name: 'Companies', path: '/companies', icon: '▣' },
+        { name: 'Import Questions', path: '/import', icon: '⇧' }
     ]
 
     const isActive = (path) => {

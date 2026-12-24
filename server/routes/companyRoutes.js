@@ -8,6 +8,11 @@ import {
     deleteCompany
 } from '../controllers/companyController.js'
 
+import {
+    getInterviewQuestions,
+    createInterviewQuestion
+} from '../controllers/interviewQuestionController.js'
+
 import auth from '../middleware/auth.js'
 
 const router = express.Router()
@@ -20,6 +25,12 @@ router.get('/', getCompanies)
 
 // Create a company
 router.post('/', createCompany)
+
+// Get interview questions for a company
+router.get('/:id/questions', getInterviewQuestions)
+
+// Add an interview question for a company
+router.post('/:id/questions', createInterviewQuestion)
 
 // Update a company
 router.put('/:id', updateCompany)

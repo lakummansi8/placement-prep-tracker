@@ -1,4 +1,6 @@
 
+import { Link } from 'react-router-dom'
+
 const statusOptions = [
     { label: 'Not Applied', value: 'preparing' },
     { label: 'Applied', value: 'applied' },
@@ -160,11 +162,30 @@ const CompanyCard = ({ company, onEdit, onDelete }) => {
                 </strong>
             </div>
 
+            <Link
+                to={`/companies/${company._id}/mock-interview`}
+                style={{
+                    display: 'block',
+                    textAlign: 'center',
+                    textDecoration: 'none',
+                    marginTop: '15px',
+                    padding: '10px 12px',
+                    borderRadius: '9px',
+                    border: '1px solid rgba(168,216,203,0.3)',
+                    background: 'rgba(168,216,203,0.09)',
+                    color: '#A8D8CB',
+                    fontSize: '13px',
+                    fontWeight: '700'
+                }}
+            >
+                ✦ Mock Interview
+            </Link>
+
             <div style={{
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '8px',
-                marginTop: '16px'
+                marginTop: '12px'
             }}>
                 <button
                     onClick={() => onEdit(company)}

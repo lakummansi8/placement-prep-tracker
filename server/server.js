@@ -7,6 +7,8 @@ import connectDB from './config/db.js'
 import authRoutes from './routes/authRoutes.js'
 import companyRoutes from './routes/companyRoutes.js'
 import questionRoutes from './routes/questionRoutes.js'
+import importRoutes from './routes/importRoutes.js'
+import mockSessionRoutes from './routes/mockSessionRoutes.js'
 
 import errorHandler from './middleware/errorHandler.js'
 
@@ -27,8 +29,10 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/companies', companyRoutes)
 app.use('/api', questionRoutes)
+app.use('/api/import', importRoutes)
+app.use('/api/mock-sessions', mockSessionRoutes)
 
-// Error Handler (keep only one)
+// Error Handler
 app.use(errorHandler)
 
 // Database Connection

@@ -42,6 +42,16 @@ const questionSchema = new mongoose.Schema({
         trim: true
     },
 
+    platform: {
+        type: String,
+        trim: true
+    },
+
+    externalId: {
+        type: String,
+        trim: true
+    },
+
     revisions: {
         type: [Date],
         default: []
@@ -52,6 +62,21 @@ const questionSchema = new mongoose.Schema({
     }
 
 }, { timestamps: true })
+
+questionSchema.index(
+    {
+        userId: 1,
+        platform: 1,
+        externalId: 1
+    },
+    {
+        unique: true,
+        partialFilterExpression: {
+            platform: { $type: 'string' },
+            externalId: { $type: 'string' }
+        }
+    }
+)
 
 const Question = mongoose.model('Question', questionSchema)
 
