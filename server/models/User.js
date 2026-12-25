@@ -27,6 +27,16 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: ['student', 'admin'],
             default: 'student'
+        },
+
+        failedLogins: {
+            type: Number,
+            default: 0
+        },
+
+        lockUntil: {
+            type: Date,
+            default: null
         }
     },
     {
@@ -41,7 +51,6 @@ userSchema.pre('save', async function () {
     }
 
     const salt = await bcrypt.genSalt(10)
-
     this.password = await bcrypt.hash(this.password, salt)
 })
 

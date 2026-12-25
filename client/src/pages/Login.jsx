@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import AuthForm from '../components/AuthForm'
+import LockedMessage from '../components/LockedMessage'
 import { useAuth } from '../context/AuthContext'
 
 const Login = () => {
@@ -11,9 +12,11 @@ const Login = () => {
 
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+    const [isLocked, setIsLocked] = useState(false)
 
     const handleLogin = async (formData) => {
         setError('')
+        setIsLocked(false)
 
         if (!formData.email.trim() || !formData.password) {
             setError('Please enter your email and password.')
@@ -31,11 +34,14 @@ const Login = () => {
             navigate('/')
 
         } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                'Login failed. Please check your email and password.'
-            )
-
+            if (err.response?.status === 423) {
+                setIsLocked(true)
+            } else {
+                setError(
+                    err.response?.data?.message ||
+                    'Login failed. Please check your email and password.'
+                )
+            }
         } finally {
             setLoading(false)
         }
@@ -84,12 +90,16 @@ const Login = () => {
                 zIndex: 1
             }}>
 
-                <AuthForm
-                    mode="login"
-                    onSubmit={handleLogin}
-                    loading={loading}
-                    error={error}
-                />
+                <div style={{ width: '100%', maxWidth: '450px' }}>
+                    {isLocked && <LockedMessage />}
+
+                    <AuthForm
+                        mode="login"
+                        onSubmit={handleLogin}
+                        loading={loading}
+                        error={error}
+                    />
+                </div>
 
             </div>
 

@@ -69,7 +69,6 @@ export const register = async (req, res, next) => {
                 email: user.email
             }
         })
-
     } catch (error) {
         next(error)
     }
@@ -111,13 +110,41 @@ export const login = async (req, res, next) => {
             })
         }
 
+        // Check whether account is currently locked
+        if (user.lockUntil && user.lockUntil > new Date()) {
+            return res.status(423).json({
+                message: 'Try again in 15 minutes'
+            })
+        }
+
+        // Reset expired lock
+        if (user.lockUntil && user.lockUntil <= new Date()) {
+            user.failedLogins = 0
+            user.lockUntil = null
+            await user.save()
+        }
+
         const isMatch = await user.matchPassword(password)
 
+        // Handle incorrect password
         if (!isMatch) {
+            user.failedLogins += 1
+
+            if (user.failedLogins >= 5) {
+                user.lockUntil = new Date(Date.now() + 15 * 60 * 1000)
+            }
+
+            await user.save()
+
             return res.status(401).json({
                 message: 'Invalid email or password'
             })
         }
+
+        // Reset failed attempts after successful login
+        user.failedLogins = 0
+        user.lockUntil = null
+        await user.save()
 
         const token = generateToken(user._id)
 
@@ -129,7 +156,6 @@ export const login = async (req, res, next) => {
                 email: user.email
             }
         })
-
     } catch (error) {
         next(error)
     }
@@ -149,7 +175,6 @@ export const getMe = async (req, res, next) => {
         res.status(200).json({
             user
         })
-
     } catch (error) {
         next(error)
     }

@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import PasswordStrengthBar from '../components/PasswordStrengthBar'
 
 function Register() {
     const { register } = useAuth()
@@ -189,6 +190,8 @@ function Register() {
                                     )}
                                 </button>
                             </div>
+
+                            <PasswordStrengthBar password={password} />
                         </div>
 
                         {error && (

@@ -1,5 +1,6 @@
 
 import Question from '../models/Question.js'
+import ActivityLog from '../models/ActivityLog.js'
 
 // Helper function to add days to a date
 const addDays = (date, days) => {
@@ -7,6 +8,15 @@ const addDays = (date, days) => {
     result.setDate(result.getDate() + days)
     return result
 }
+
+const getQuestionData = (question) => ({
+    title: question.title,
+    link: question.link,
+    topic: question.topic,
+    difficulty: question.difficulty,
+    solvedOn: question.solvedOn,
+    notes: question.notes
+})
 
 // 1. Get all questions
 export const getQuestions = async (req, res, next) => {
@@ -100,6 +110,15 @@ export const addQuestion = async (req, res, next) => {
             nextRevision: addDays(questionDate, 3)
         })
 
+        await ActivityLog.create({
+            userId: req.user.id,
+            action: 'created',
+            entity: 'question',
+            entityId: question._id,
+            before: null,
+            after: getQuestionData(question)
+        })
+
         res.status(201).json({
             message: 'Question added successfully',
             question
@@ -123,6 +142,8 @@ export const updateQuestion = async (req, res, next) => {
                 message: 'Question not found'
             })
         }
+
+        const before = getQuestionData(question)
 
         const { title, link, topic, difficulty, solvedOn, notes } = req.body
 
@@ -197,6 +218,15 @@ export const updateQuestion = async (req, res, next) => {
 
         await question.save()
 
+        await ActivityLog.create({
+            userId: req.user.id,
+            action: 'updated',
+            entity: 'question',
+            entityId: question._id,
+            before,
+            after: getQuestionData(question)
+        })
+
         res.status(200).json({
             message: 'Question updated successfully',
             question
@@ -221,7 +251,18 @@ export const deleteQuestion = async (req, res, next) => {
             })
         }
 
+        const before = getQuestionData(question)
+
         await question.deleteOne()
+
+        await ActivityLog.create({
+            userId: req.user.id,
+            action: 'deleted',
+            entity: 'question',
+            entityId: question._id,
+            before,
+            after: null
+        })
 
         res.status(200).json({
             message: 'Question deleted successfully'
@@ -266,6 +307,11 @@ export const reviseQuestion = async (req, res, next) => {
             })
         }
 
+        const before = {
+            revisions: [...question.revisions],
+            nextRevision: question.nextRevision
+        }
+
         const revisedOn = new Date()
 
         question.revisions.push(revisedOn)
@@ -277,6 +323,18 @@ export const reviseQuestion = async (req, res, next) => {
         question.nextRevision = addDays(revisedOn, daysToAdd)
 
         await question.save()
+
+        await ActivityLog.create({
+            userId: req.user.id,
+            action: 'revised',
+            entity: 'question',
+            entityId: question._id,
+            before,
+            after: {
+                revisions: question.revisions,
+                nextRevision: question.nextRevision
+            }
+        })
 
         res.status(200).json({
             message: 'Revision completed successfully',

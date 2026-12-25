@@ -1,5 +1,7 @@
+
 import express from 'express'
 import cors from 'cors'
+import helmet from 'helmet'
 import dotenv from 'dotenv'
 import connectDB from './config/db.js'
 
@@ -10,6 +12,8 @@ import importRoutes from './routes/importRoutes.js'
 import mockSessionRoutes from './routes/mockSessionRoutes.js'
 import resumeRoutes from './routes/resumeRoutes.js'
 import groupRoutes from './routes/groupRoutes.js'
+import applicationRoutes from './routes/applicationRoutes.js'
+import activityRoutes from './routes/activityRoutes.js'
 
 import errorHandler from './middleware/errorHandler.js'
 
@@ -17,16 +21,16 @@ dotenv.config()
 
 const app = express()
 
-// Middleware
+// Security headers
+app.use(helmet())
+
 app.use(cors())
 app.use(express.json())
 
-// Test Route
 app.get('/', (req, res) => {
     res.send('Placement Prep Tracker API is Running')
 })
 
-// API Routes
 app.use('/api/auth', authRoutes)
 app.use('/api/companies', companyRoutes)
 app.use('/api', questionRoutes)
@@ -34,14 +38,13 @@ app.use('/api/import', importRoutes)
 app.use('/api/mock-sessions', mockSessionRoutes)
 app.use('/api/resumes', resumeRoutes)
 app.use('/api/groups', groupRoutes)
+app.use('/api/applications', applicationRoutes)
+app.use('/api/activity', activityRoutes)
 
-// Error Handler
 app.use(errorHandler)
 
-// Database Connection
 connectDB()
 
-// Server Port
 const PORT = process.env.PORT || 5000
 
 app.listen(PORT, () => {

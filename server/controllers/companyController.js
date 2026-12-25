@@ -3,6 +3,7 @@ import mongoose from 'mongoose'
 import Company from '../models/Company.js'
 import Question from '../models/Question.js'
 import Resume from '../models/Resume.js'
+import ActivityLog from '../models/ActivityLog.js'
 
 const allowedStatus = [
     'preparing',
@@ -11,6 +12,16 @@ const allowedStatus = [
     'selected',
     'rejected'
 ]
+
+const getCompanyData = (company) => ({
+    name: company.name,
+    role: company.role,
+    rounds: company.rounds,
+    topics: company.topics,
+    applyBy: company.applyBy,
+    status: company.status,
+    resumeId: company.resumeId
+})
 
 // Validate company topics
 const validateTopics = (topics) => {
@@ -169,6 +180,15 @@ export const createCompany = async (req, res, next) => {
             resumeId: resumeId || null
         })
 
+        await ActivityLog.create({
+            userId: req.user.id,
+            action: 'created',
+            entity: 'company',
+            entityId: company._id,
+            before: null,
+            after: getCompanyData(company)
+        })
+
         res.status(201).json({
             message: 'Company added successfully',
             company
@@ -198,6 +218,8 @@ export const updateCompany = async (req, res, next) => {
                 message: 'Company not found'
             })
         }
+
+        const before = getCompanyData(company)
 
         const {
             name,
@@ -288,6 +310,15 @@ export const updateCompany = async (req, res, next) => {
 
         await company.save()
 
+        await ActivityLog.create({
+            userId: req.user.id,
+            action: 'updated',
+            entity: 'company',
+            entityId: company._id,
+            before,
+            after: getCompanyData(company)
+        })
+
         res.status(200).json({
             message: 'Company updated successfully',
             company
@@ -307,7 +338,7 @@ export const deleteCompany = async (req, res, next) => {
             })
         }
 
-        const company = await Company.findOneAndDelete({
+        const company = await Company.findOne({
             _id: req.params.id,
             userId: req.user.id
         })
@@ -317,6 +348,19 @@ export const deleteCompany = async (req, res, next) => {
                 message: 'Company not found'
             })
         }
+
+        const before = getCompanyData(company)
+
+        await company.deleteOne()
+
+        await ActivityLog.create({
+            userId: req.user.id,
+            action: 'deleted',
+            entity: 'company',
+            entityId: company._id,
+            before,
+            after: null
+        })
 
         res.status(200).json({
             message: 'Company deleted successfully'

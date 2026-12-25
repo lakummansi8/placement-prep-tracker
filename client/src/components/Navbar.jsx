@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -25,9 +26,11 @@ const Navbar = () => {
         { name: 'Add Question', path: '/questions/new', icon: '+' },
         { name: 'Revise Today', path: '/revise', icon: '↻' },
         { name: 'Companies', path: '/companies', icon: '▣' },
+        { name: 'Applications', path: '/applications', icon: '◷' },
         { name: 'Resumes', path: '/resumes', icon: '▤' },
         { name: 'Study Groups', path: '/groups', icon: '♧' },
-        { name: 'Import Questions', path: '/import', icon: '⇧' }
+        { name: 'Import Questions', path: '/import', icon: '⇧' },
+        { name: 'Activity History', path: '/activity', icon: '◴' }
     ]
 
     const isActive = (path) => {
@@ -47,7 +50,6 @@ const Navbar = () => {
 
     return (
         <>
-            {/* Hide scrollbar but keep scrolling enabled */}
             <style>
                 {`
                     .aurora-sidebar-links {
@@ -63,7 +65,6 @@ const Navbar = () => {
                 `}
             </style>
 
-            {/* Mobile top bar */}
             <div className="aurora-mobile-topbar">
                 <button
                     className="aurora-menu-toggle"
@@ -80,7 +81,6 @@ const Navbar = () => {
                 </Link>
             </div>
 
-            {/* Mobile backdrop */}
             {menuOpen && (
                 <button
                     className="aurora-sidebar-backdrop"
@@ -89,7 +89,6 @@ const Navbar = () => {
                 />
             )}
 
-            {/* Sidebar */}
             <aside
                 className={`aurora-sidebar ${menuOpen ? 'sidebar-open' : ''}`}
                 style={{
@@ -100,7 +99,6 @@ const Navbar = () => {
                     overflow: 'hidden'
                 }}
             >
-                {/* Fixed Top Section */}
                 <div style={{ flexShrink: 0 }}>
                     <Link to="/" className="aurora-brand aurora-sidebar-brand">
                         <span className="brand-mark">P</span>
@@ -112,7 +110,6 @@ const Navbar = () => {
                     </div>
                 </div>
 
-                {/* Scrollable Navigation Links */}
                 <nav
                     className="aurora-sidebar-links"
                     style={{
@@ -149,7 +146,6 @@ const Navbar = () => {
                     })}
                 </nav>
 
-                {/* Fixed Bottom Profile and Logout */}
                 <div
                     className="aurora-sidebar-bottom"
                     style={{

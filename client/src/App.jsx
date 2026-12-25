@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 
@@ -14,9 +15,10 @@ import Companies from './pages/Companies'
 import ImportQuestionsPage from './pages/ImportQuestionsPage'
 import ResumesPage from './pages/ResumesPage'
 import GroupPage from './pages/GroupPage'
-
 import MockInterviewPage from './pages/MockInterviewPage'
 import SessionReport from './pages/SessionReport'
+import ApplicationBoard from './pages/ApplicationBoard'
+import ActivityPage from './pages/ActivityPage'
 
 function App() {
     return (
@@ -69,6 +71,9 @@ function App() {
                         {/* Companies */}
                         <Route path="/companies" element={<Companies />} />
 
+                        {/* Applications and Rounds */}
+                        <Route path="/applications" element={<ApplicationBoard />} />
+
                         {/* Resumes */}
                         <Route path="/resumes" element={<ResumesPage />} />
 
@@ -77,6 +82,9 @@ function App() {
 
                         {/* Import Questions */}
                         <Route path="/import" element={<ImportQuestionsPage />} />
+
+                        {/* Activity History */}
+                        <Route path="/activity" element={<ActivityPage />} />
 
                         {/* Mock Interview Practice */}
                         <Route
