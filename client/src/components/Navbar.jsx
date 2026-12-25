@@ -27,6 +27,7 @@ const Navbar = () => {
         { name: 'Revise Today', path: '/revise', icon: '↻' },
         { name: 'Companies', path: '/companies', icon: '▣' },
         { name: 'Applications', path: '/applications', icon: '◷' },
+        { name: 'Aptitude Practice', path: '/aptitude', icon: '◷' },
         { name: 'Resumes', path: '/resumes', icon: '▤' },
         { name: 'Study Groups', path: '/groups', icon: '♧' },
         { name: 'Import Questions', path: '/import', icon: '⇧' },
@@ -39,13 +40,17 @@ const Navbar = () => {
         }
 
         if (path === '/revise') {
-            return location.pathname === '/revise' ||
+            return (
+                location.pathname === '/revise' ||
                 location.pathname.startsWith('/revise/') ||
                 location.pathname === '/revise-today'
+            )
         }
 
-        return location.pathname === path ||
+        return (
+            location.pathname === path ||
             location.pathname.startsWith(`${path}/`)
+        )
     }
 
     return (
@@ -65,6 +70,7 @@ const Navbar = () => {
                 `}
             </style>
 
+            {/* Mobile Top Bar */}
             <div className="aurora-mobile-topbar">
                 <button
                     className="aurora-menu-toggle"
@@ -81,6 +87,7 @@ const Navbar = () => {
                 </Link>
             </div>
 
+            {/* Mobile Backdrop */}
             {menuOpen && (
                 <button
                     className="aurora-sidebar-backdrop"
@@ -89,6 +96,7 @@ const Navbar = () => {
                 />
             )}
 
+            {/* Sidebar */}
             <aside
                 className={`aurora-sidebar ${menuOpen ? 'sidebar-open' : ''}`}
                 style={{
@@ -99,6 +107,7 @@ const Navbar = () => {
                     overflow: 'hidden'
                 }}
             >
+                {/* Fixed Top Section */}
                 <div style={{ flexShrink: 0 }}>
                     <Link to="/" className="aurora-brand aurora-sidebar-brand">
                         <span className="brand-mark">P</span>
@@ -110,6 +119,7 @@ const Navbar = () => {
                     </div>
                 </div>
 
+                {/* Scrollable Navigation Links */}
                 <nav
                     className="aurora-sidebar-links"
                     style={{
@@ -146,6 +156,7 @@ const Navbar = () => {
                     })}
                 </nav>
 
+                {/* Fixed Bottom Profile and Logout */}
                 <div
                     className="aurora-sidebar-bottom"
                     style={{

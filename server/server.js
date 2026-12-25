@@ -14,6 +14,7 @@ import resumeRoutes from './routes/resumeRoutes.js'
 import groupRoutes from './routes/groupRoutes.js'
 import applicationRoutes from './routes/applicationRoutes.js'
 import activityRoutes from './routes/activityRoutes.js'
+import aptitudeRoutes from './routes/aptitudeRoutes.js'
 
 import errorHandler from './middleware/errorHandler.js'
 
@@ -21,16 +22,17 @@ dotenv.config()
 
 const app = express()
 
-// Security headers
+// Security Middleware
 app.use(helmet())
-
 app.use(cors())
 app.use(express.json())
 
+// Test Route
 app.get('/', (req, res) => {
     res.send('Placement Prep Tracker API is Running')
 })
 
+// API Routes
 app.use('/api/auth', authRoutes)
 app.use('/api/companies', companyRoutes)
 app.use('/api', questionRoutes)
@@ -40,11 +42,15 @@ app.use('/api/resumes', resumeRoutes)
 app.use('/api/groups', groupRoutes)
 app.use('/api/applications', applicationRoutes)
 app.use('/api/activity', activityRoutes)
+app.use('/api/aptitude', aptitudeRoutes)
 
+// Error Handler
 app.use(errorHandler)
 
+// Database Connection
 connectDB()
 
+// Server Port
 const PORT = process.env.PORT || 5000
 
 app.listen(PORT, () => {

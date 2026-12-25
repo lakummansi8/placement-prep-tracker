@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -22,6 +23,7 @@ function GroupPage() {
     const [loading, setLoading] = useState(true)
     const [leaderboardLoading, setLeaderboardLoading] = useState(false)
     const [saving, setSaving] = useState(false)
+    const [leaving, setLeaving] = useState(false)
     const [error, setError] = useState('')
 
     const [showCreateForm, setShowCreateForm] = useState(false)
@@ -176,6 +178,38 @@ function GroupPage() {
             )
         } finally {
             setSaving(false)
+        }
+    }
+
+    // Leave selected group
+    const handleLeaveGroup = async () => {
+        if (!activeGroup || leaving) return
+
+        const confirmed = window.confirm(
+            `Are you sure you want to leave "${activeGroup.name}"?`
+        )
+
+        if (!confirmed) return
+
+        try {
+            setLeaving(true)
+
+            await API.delete(`/groups/${activeGroup._id}/leave`)
+
+            toast.success('You left the study group successfully!')
+
+            setSelectedGroup(null)
+            setLeaderboard([])
+
+            await fetchGroups()
+
+        } catch (err) {
+            toast.error(
+                err.response?.data?.message ||
+                'Failed to leave study group.'
+            )
+        } finally {
+            setLeaving(false)
         }
     }
 
@@ -702,17 +736,38 @@ function GroupPage() {
                                                 </p>
                                             </div>
 
-                                            <button
-                                                onClick={handleCopyCode}
-                                                style={{
-                                                    ...buttonStyle,
-                                                    border: '1px solid rgba(184,160,232,0.3)',
-                                                    background: 'rgba(184,160,232,0.1)',
-                                                    color: '#D8C8F2'
-                                                }}
-                                            >
-                                                Copy Invite Code ↗
-                                            </button>
+                                            <div style={{
+                                                display: 'flex',
+                                                flexWrap: 'wrap',
+                                                gap: '10px'
+                                            }}>
+                                                <button
+                                                    onClick={handleCopyCode}
+                                                    style={{
+                                                        ...buttonStyle,
+                                                        border: '1px solid rgba(184,160,232,0.3)',
+                                                        background: 'rgba(184,160,232,0.1)',
+                                                        color: '#D8C8F2'
+                                                    }}
+                                                >
+                                                    Copy Invite Code ↗
+                                                </button>
+
+                                                <button
+                                                    onClick={handleLeaveGroup}
+                                                    disabled={leaving}
+                                                    style={{
+                                                        ...buttonStyle,
+                                                        border: '1px solid rgba(239,110,130,0.4)',
+                                                        background: 'rgba(239,110,130,0.10)',
+                                                        color: '#F2A5B2',
+                                                        opacity: leaving ? 0.6 : 1,
+                                                        cursor: leaving ? 'not-allowed' : 'pointer'
+                                                    }}
+                                                >
+                                                    {leaving ? 'Leaving...' : 'Leave Group'}
+                                                </button>
+                                            </div>
                                         </div>
 
                                         {/* Invitation Code */}

@@ -1,5 +1,5 @@
 
-const QuestionRow = ({ question, onEdit, onDelete }) => {
+const QuestionRow = ({ question, onEdit, onDelete, onMarkWeak, weakLoading }) => {
 
     const difficultyColors = {
         easy: {
@@ -29,6 +29,10 @@ const QuestionRow = ({ question, onEdit, onDelete }) => {
         })
         : 'Not available'
 
+    const isMarkedWeak =
+        question.revisitStage === 'first' ||
+        question.revisitStage === 'second'
+
     const actionButtonStyle = {
         padding: '9px 15px',
         borderRadius: '9px',
@@ -40,9 +44,7 @@ const QuestionRow = ({ question, onEdit, onDelete }) => {
     return (
         <div style={{
             display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            flexDirection: 'column',
             gap: '16px',
             padding: '20px',
             background: 'rgba(48,40,63,0.75)',
@@ -52,103 +54,146 @@ const QuestionRow = ({ question, onEdit, onDelete }) => {
         }}>
 
             <div style={{
-                flex: '1 1 200px',
-                minWidth: 0
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '16px'
             }}>
 
-                <h3 style={{
-                    color: '#F1ECF8',
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    margin: '0 0 10px',
-                    overflowWrap: 'anywhere'
+                <div style={{
+                    flex: '1 1 200px',
+                    minWidth: 0
                 }}>
-                    {question.title}
-                </h3>
 
-                <p style={{
-                    color: '#B8A0E8',
-                    fontSize: '13px',
-                    margin: '0 0 8px'
-                }}>
-                    Topic: {question.topic || 'Not specified'}
-                </p>
+                    <h3 style={{
+                        color: '#F1ECF8',
+                        fontSize: '16px',
+                        fontWeight: '600',
+                        margin: '0 0 10px',
+                        overflowWrap: 'anywhere'
+                    }}>
+                        {question.title}
+                    </h3>
 
-                <p style={{
-                    color: '#AFA4BE',
-                    fontSize: '13px',
-                    margin: 0
+                    <p style={{
+                        color: '#B8A0E8',
+                        fontSize: '13px',
+                        margin: '0 0 8px'
+                    }}>
+                        Topic: {question.topic || 'Not specified'}
+                    </p>
+
+                    <p style={{
+                        color: '#AFA4BE',
+                        fontSize: '13px',
+                        margin: 0
+                    }}>
+                        Solved on: {formattedDate}
+                    </p>
+
+                </div>
+
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '10px'
                 }}>
-                    Solved on: {formattedDate}
-                </p>
+
+                    <span style={{
+                        color: difficultyStyle.color,
+                        background: difficultyStyle.background,
+                        padding: '7px 13px',
+                        borderRadius: '20px',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        textTransform: 'capitalize'
+                    }}>
+                        {difficulty}
+                    </span>
+
+                    {question.link && (
+                        <a
+                            href={question.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                                textDecoration: 'none',
+                                color: '#B8A0E8',
+                                fontSize: '14px',
+                                fontWeight: '600',
+                                padding: '9px 14px',
+                                border: '1px solid rgba(184,160,232,0.3)',
+                                borderRadius: '9px',
+                                whiteSpace: 'nowrap'
+                            }}
+                        >
+                            Open Question ↗
+                        </a>
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={() => onEdit(question)}
+                        style={{
+                            ...actionButtonStyle,
+                            background: 'rgba(184,160,232,0.12)',
+                            color: '#B8A0E8',
+                            border: '1px solid rgba(184,160,232,0.3)'
+                        }}
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => onDelete(question)}
+                        style={{
+                            ...actionButtonStyle,
+                            background: 'rgba(213,165,203,0.10)',
+                            color: '#D5A5CB',
+                            border: '1px solid rgba(213,165,203,0.3)'
+                        }}
+                    >
+                        Delete
+                    </button>
+
+                </div>
 
             </div>
 
             <div style={{
+                borderTop: '1px solid rgba(184,160,232,0.12)',
+                paddingTop: '14px',
                 display: 'flex',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: '10px'
+                justifyContent: 'flex-start'
             }}>
-
-                <span style={{
-                    color: difficultyStyle.color,
-                    background: difficultyStyle.background,
-                    padding: '7px 13px',
-                    borderRadius: '20px',
-                    fontSize: '12px',
-                    fontWeight: '600',
-                    textTransform: 'capitalize'
-                }}>
-                    {difficulty}
-                </span>
-
-                {question.link && (
-                    <a
-                        href={question.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                            textDecoration: 'none',
-                            color: '#B8A0E8',
-                            fontSize: '14px',
-                            fontWeight: '600',
-                            padding: '9px 14px',
-                            border: '1px solid rgba(184,160,232,0.3)',
-                            borderRadius: '9px',
-                            whiteSpace: 'nowrap'
-                        }}
-                    >
-                        Open Question ↗
-                    </a>
-                )}
-
                 <button
                     type="button"
-                    onClick={() => onEdit(question)}
+                    onClick={() => onMarkWeak(question)}
+                    disabled={isMarkedWeak || weakLoading}
                     style={{
                         ...actionButtonStyle,
-                        background: 'rgba(184,160,232,0.12)',
-                        color: '#B8A0E8',
-                        border: '1px solid rgba(184,160,232,0.3)'
+                        background: isMarkedWeak
+                            ? 'rgba(168,216,203,0.10)'
+                            : 'rgba(213,165,203,0.12)',
+                        color: isMarkedWeak ? '#A8D8CB' : '#D5A5CB',
+                        border: isMarkedWeak
+                            ? '1px solid rgba(168,216,203,0.25)'
+                            : '1px solid rgba(213,165,203,0.3)',
+                        cursor: isMarkedWeak || weakLoading
+                            ? 'not-allowed'
+                            : 'pointer',
+                        opacity: weakLoading ? 0.6 : 1
                     }}
                 >
-                    Edit
+                    {weakLoading
+                        ? 'Updating...'
+                        : isMarkedWeak
+                            ? 'Already Marked Weak'
+                            : 'Mark as Weak'}
                 </button>
-
-                <button
-                    type="button"
-                    onClick={() => onDelete(question)}
-                    style={{
-                        ...actionButtonStyle,
-                        background: 'rgba(213,165,203,0.10)',
-                        color: '#D5A5CB',
-                        border: '1px solid rgba(213,165,203,0.3)'
-                    }}
-                >
-                    Delete
-                </button>
-
             </div>
 
         </div>

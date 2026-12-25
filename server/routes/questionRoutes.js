@@ -9,7 +9,9 @@ import {
     getDueQuestions,
     reviseQuestion,
     getTopicStats,
-    getStreak
+    getStreak,
+    getRevisitQuestions,
+    updateQuestionRevisit
 } from '../controllers/questionController.js'
 
 import auth from '../middleware/auth.js'
@@ -27,5 +29,9 @@ router.put('/questions/:id/revise', auth, reviseQuestion)
 router.get('/stats/topics', auth, getTopicStats)
 
 router.get('/questions/streak', auth, getStreak)
+
+// Weak question revisit
+router.get('/questions/revisit', auth, getRevisitQuestions)
+router.put('/questions/:id/revisit', auth, updateQuestionRevisit)
 
 export default router

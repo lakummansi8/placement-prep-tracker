@@ -77,33 +77,69 @@ function ReviseToday() {
         <>
             <Navbar />
 
-            <main style={{
-                width: '100%',
-                minHeight: '100vh',
-                padding: '50px 4%',
-                boxSizing: 'border-box'
-            }}>
+            <style>
+                {`
+                    @media (max-width: 768px) {
+                        .revise-today-main {
+                            padding-top: 110px !important;
+                        }
+
+                        .revise-today-header {
+                            margin-top: 0 !important;
+                            position: relative;
+                            display: block;
+                            clear: both;
+                        }
+                    }
+
+                    @media (max-width: 480px) {
+                        .revise-today-main {
+                            padding-top: 120px !important;
+                        }
+                    }
+                `}
+            </style>
+
+            <main
+                className="revise-today-main"
+                style={{
+                    width: '100%',
+                    minHeight: '100vh',
+                    padding: 'clamp(28px, 5vw, 50px) clamp(14px, 4vw, 4%)',
+                    paddingTop: 'clamp(35px, 5vw, 55px)',
+                    boxSizing: 'border-box',
+                    overflowX: 'hidden'
+                }}
+            >
                 <div style={{
                     width: '100%',
                     maxWidth: '1500px',
                     margin: '0 auto'
                 }}>
 
-                    <div className="page-header" style={{
-                        marginBottom: '36px'
+                    <div className="page-header revise-today-header" style={{
+                        marginBottom: 'clamp(22px, 4vw, 36px)',
+                        width: '100%',
+                        boxSizing: 'border-box'
                     }}>
                         <span className="panel-eyebrow">
                             DAILY PRACTICE
                         </span>
 
                         <h1 style={{
-                            fontSize: '36px',
-                            margin: '12px 0'
+                            fontSize: 'clamp(27px, 5vw, 36px)',
+                            margin: '12px 0',
+                            lineHeight: 1.2,
+                            overflowWrap: 'anywhere'
                         }}>
                             Revise Today
                         </h1>
 
-                        <p>
+                        <p style={{
+                            fontSize: 'clamp(13px, 2vw, 15px)',
+                            lineHeight: 1.7,
+                            margin: 0
+                        }}>
                             Review your previously solved questions and strengthen your coding knowledge.
                         </p>
                     </div>
@@ -111,31 +147,33 @@ function ReviseToday() {
                     <section style={{
                         width: '100%',
                         minHeight: '325px',
-                        padding: '28px',
+                        padding: 'clamp(16px, 3vw, 28px)',
                         borderRadius: '18px',
                         background: 'linear-gradient(145deg, rgba(53, 44, 72, 0.9), rgba(41, 34, 58, 0.94))',
                         border: '1px solid rgba(184, 160, 232, 0.15)',
                         boxShadow: '0 12px 35px rgba(0, 0, 0, 0.14)',
-                        boxSizing: 'border-box'
+                        boxSizing: 'border-box',
+                        minWidth: 0
                     }}>
 
                         <div style={{
                             display: 'flex',
                             justifyContent: 'space-between',
                             alignItems: 'center',
-                            gap: '15px',
+                            gap: '12px',
                             flexWrap: 'wrap',
-                            marginBottom: '28px'
+                            marginBottom: 'clamp(18px, 3vw, 28px)'
                         }}>
-                            <div>
+                            <div style={{ minWidth: 0 }}>
                                 <span className="panel-eyebrow">
                                     YOUR REVISION LIST
                                 </span>
 
                                 <h2 style={{
                                     color: '#F0EAF7',
-                                    fontSize: '22px',
-                                    margin: '10px 0 0'
+                                    fontSize: 'clamp(18px, 3vw, 22px)',
+                                    margin: '10px 0 0',
+                                    lineHeight: 1.4
                                 }}>
                                     Questions Due Today
                                 </h2>
@@ -148,7 +186,8 @@ function ReviseToday() {
                                 border: '1px solid rgba(168, 216, 203, 0.15)',
                                 color: '#A8D8CB',
                                 fontSize: '13px',
-                                fontWeight: '650'
+                                fontWeight: '650',
+                                whiteSpace: 'nowrap'
                             }}>
                                 {questions.length} Due
                             </span>

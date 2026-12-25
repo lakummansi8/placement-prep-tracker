@@ -12,13 +12,14 @@ import Questions from './pages/Questions'
 import AddQuestion from './pages/AddQuestion'
 import ReviseToday from './pages/ReviseToday'
 import Companies from './pages/Companies'
+import ApplicationBoard from './pages/ApplicationBoard'
+import ActivityPage from './pages/ActivityPage'
+import AptitudeTestPage from './pages/AptitudeTestPage'
 import ImportQuestionsPage from './pages/ImportQuestionsPage'
 import ResumesPage from './pages/ResumesPage'
 import GroupPage from './pages/GroupPage'
 import MockInterviewPage from './pages/MockInterviewPage'
 import SessionReport from './pages/SessionReport'
-import ApplicationBoard from './pages/ApplicationBoard'
-import ActivityPage from './pages/ActivityPage'
 
 function App() {
     return (
@@ -70,9 +71,10 @@ function App() {
 
                         {/* Companies */}
                         <Route path="/companies" element={<Companies />} />
-
-                        {/* Applications and Rounds */}
                         <Route path="/applications" element={<ApplicationBoard />} />
+
+                        {/* Aptitude Practice */}
+                        <Route path="/aptitude" element={<AptitudeTestPage />} />
 
                         {/* Resumes */}
                         <Route path="/resumes" element={<ResumesPage />} />

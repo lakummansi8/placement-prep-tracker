@@ -59,6 +59,17 @@ const questionSchema = new mongoose.Schema({
 
     nextRevision: {
         type: Date
+    },
+
+    revisitOn: {
+        type: Date,
+        default: null
+    },
+
+    revisitStage: {
+        type: String,
+        enum: ['not-weak', 'first', 'second', 'completed'],
+        default: 'not-weak'
     }
 
 }, { timestamps: true })

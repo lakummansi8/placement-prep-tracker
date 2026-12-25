@@ -1,3 +1,4 @@
+
 import crypto from 'crypto'
 import mongoose from 'mongoose'
 
@@ -227,6 +228,7 @@ export const getLeaderboard = async (req, res, next) => {
         next(error)
     }
 }
+
 // Get all groups of logged-in user
 export const getMyGroups = async (req, res, next) => {
     try {
@@ -238,6 +240,50 @@ export const getMyGroups = async (req, res, next) => {
 
         res.status(200).json({
             groups
+        })
+
+    } catch (error) {
+        next(error)
+    }
+}
+
+// Leave Group
+export const leaveGroup = async (req, res, next) => {
+    try {
+        const { id } = req.params
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: 'Invalid group ID'
+            })
+        }
+
+        const group = await PrepGroup.findById(id)
+
+        if (!group) {
+            return res.status(404).json({
+                message: 'Group not found'
+            })
+        }
+
+        const isMember = group.members.some(
+            member => member.toString() === req.user._id.toString()
+        )
+
+        if (!isMember) {
+            return res.status(403).json({
+                message: 'You are not a member of this group'
+            })
+        }
+
+        group.members = group.members.filter(
+            member => member.toString() !== req.user._id.toString()
+        )
+
+        await group.save()
+
+        res.status(200).json({
+            message: 'You left the group successfully'
         })
 
     } catch (error) {

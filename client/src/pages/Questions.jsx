@@ -8,6 +8,7 @@ import Navbar from '../components/Navbar'
 import FilterBar from '../components/FilterBar'
 import QuestionRow from '../components/QuestionRow'
 import QuestionForm from '../components/QuestionForm'
+import RevisitQueue from '../components/RevisitQueue'
 
 const Questions = () => {
 
@@ -17,6 +18,7 @@ const Questions = () => {
     const [selectedTopic, setSelectedTopic] = useState('')
     const [selectedDifficulty, setSelectedDifficulty] = useState('')
     const [editingQuestion, setEditingQuestion] = useState(null)
+
     const [editFormData, setEditFormData] = useState({
         title: '',
         link: '',
@@ -24,9 +26,11 @@ const Questions = () => {
         difficulty: '',
         notes: ''
     })
+
     const [editLoading, setEditLoading] = useState(false)
     const [editError, setEditError] = useState('')
     const [refreshKey, setRefreshKey] = useState(0)
+    const [weakLoadingId, setWeakLoadingId] = useState(null)
 
     // Fetch all questions from backend
     useEffect(() => {
@@ -94,6 +98,46 @@ const Questions = () => {
     const clearFilters = () => {
         setSelectedTopic('')
         setSelectedDifficulty('')
+    }
+
+    // Mark a question as weak
+    const handleMarkWeak = async (question) => {
+
+        try {
+            setWeakLoadingId(question._id)
+
+            const response = await API.put(
+                `/questions/${question._id}/revisit`,
+                {
+                    action: 'mark-weak'
+                }
+            )
+
+            const updatedQuestion = response.data.question
+
+            setQuestions((previousQuestions) =>
+                previousQuestions.map((item) =>
+                    item._id === question._id
+                        ? updatedQuestion
+                        : item
+                )
+            )
+
+            toast.success(
+                response.data.message ||
+                'Question marked weak successfully!'
+            )
+
+        } catch (err) {
+
+            toast.error(
+                err.response?.data?.message ||
+                'Unable to mark question as weak.'
+            )
+
+        } finally {
+            setWeakLoadingId(null)
+        }
     }
 
     // Open edit form
@@ -354,6 +398,9 @@ const Questions = () => {
 
                 </div>
 
+                {/* Weak Question Revisit */}
+                <RevisitQueue />
+
                 {/* Filters */}
                 <FilterBar
                     topics={topics}
@@ -455,6 +502,8 @@ const Questions = () => {
                                     question={question}
                                     onEdit={handleEdit}
                                     onDelete={handleDelete}
+                                    onMarkWeak={handleMarkWeak}
+                                    weakLoading={weakLoadingId === question._id}
                                 />
 
                             )

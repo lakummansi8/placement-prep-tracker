@@ -1,4 +1,5 @@
 
+import mongoose from 'mongoose'
 import Question from '../models/Question.js'
 import ActivityLog from '../models/ActivityLog.js'
 
@@ -38,10 +39,7 @@ export const getQuestions = async (req, res, next) => {
 
         const questions = await Question.find(filter).sort({ solvedOn: -1 })
 
-        res.status(200).json({
-            questions
-        })
-
+        res.status(200).json({ questions })
     } catch (error) {
         next(error)
     }
@@ -123,7 +121,6 @@ export const addQuestion = async (req, res, next) => {
             message: 'Question added successfully',
             question
         })
-
     } catch (error) {
         next(error)
     }
@@ -231,7 +228,6 @@ export const updateQuestion = async (req, res, next) => {
             message: 'Question updated successfully',
             question
         })
-
     } catch (error) {
         next(error)
     }
@@ -267,7 +263,6 @@ export const deleteQuestion = async (req, res, next) => {
         res.status(200).json({
             message: 'Question deleted successfully'
         })
-
     } catch (error) {
         next(error)
     }
@@ -284,10 +279,7 @@ export const getDueQuestions = async (req, res, next) => {
             nextRevision: { $lte: today }
         })
 
-        res.status(200).json({
-            questions
-        })
-
+        res.status(200).json({ questions })
     } catch (error) {
         next(error)
     }
@@ -317,7 +309,6 @@ export const reviseQuestion = async (req, res, next) => {
         question.revisions.push(revisedOn)
 
         const revisionCount = question.revisions.length
-
         const daysToAdd = revisionCount === 1 ? 7 : 15
 
         question.nextRevision = addDays(revisedOn, daysToAdd)
@@ -340,7 +331,6 @@ export const reviseQuestion = async (req, res, next) => {
             message: 'Revision completed successfully',
             question
         })
-
     } catch (error) {
         next(error)
     }
@@ -369,10 +359,7 @@ export const getTopicStats = async (req, res, next) => {
             Object.entries(stats).sort(([a], [b]) => a.localeCompare(b))
         )
 
-        res.status(200).json({
-            stats: sortedStats
-        })
-
+        res.status(200).json({ stats: sortedStats })
     } catch (error) {
         next(error)
     }
@@ -400,7 +387,6 @@ export const getStreak = async (req, res, next) => {
         )
 
         const today = getDateKey(new Date())
-
         const todayDate = new Date(`${today}T00:00:00Z`)
 
         const yesterdayDate = new Date(todayDate)
@@ -415,9 +401,7 @@ export const getStreak = async (req, res, next) => {
         } else if (solvedDates.has(yesterday)) {
             currentDate = yesterday
         } else {
-            return res.status(200).json({
-                streak: 0
-            })
+            return res.status(200).json({ streak: 0 })
         }
 
         let streak = 0
@@ -431,10 +415,112 @@ export const getStreak = async (req, res, next) => {
             currentDate = previousDate.toISOString().split('T')[0]
         }
 
-        res.status(200).json({
-            streak
+        res.status(200).json({ streak })
+    } catch (error) {
+        next(error)
+    }
+}
+
+// 9. Get weak questions due for revisit
+export const getRevisitQuestions = async (req, res, next) => {
+    try {
+        const today = new Date()
+        today.setHours(23, 59, 59, 999)
+
+        const questions = await Question.find({
+            userId: req.user.id,
+            revisitStage: { $in: ['first', 'second'] },
+            revisitOn: { $lte: today }
+        }).sort({ revisitOn: 1 })
+
+        res.status(200).json({ questions })
+    } catch (error) {
+        next(error)
+    }
+}
+
+// 10. Mark a question weak or complete its revisit
+export const updateQuestionRevisit = async (req, res, next) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid question ID'
+            })
+        }
+
+        const { action } = req.body
+
+        if (!['mark-weak', 'complete'].includes(action)) {
+            return res.status(400).json({
+                message: 'Action must be mark-weak or complete'
+            })
+        }
+
+        const question = await Question.findOne({
+            _id: req.params.id,
+            userId: req.user.id
         })
 
+        if (!question) {
+            return res.status(404).json({
+                message: 'Question not found'
+            })
+        }
+
+        if (action === 'mark-weak') {
+            if (['first', 'second'].includes(question.revisitStage)) {
+                return res.status(400).json({
+                    message: 'This question is already in the weak revisit queue'
+                })
+            }
+
+            question.revisitStage = 'first'
+            question.revisitOn = addDays(new Date(), 3)
+
+            await question.save()
+
+            return res.status(200).json({
+                message: 'Question marked weak. First revisit scheduled after 3 days.',
+                question
+            })
+        }
+
+        const today = new Date()
+        today.setHours(23, 59, 59, 999)
+
+        if (!['first', 'second'].includes(question.revisitStage)) {
+            return res.status(400).json({
+                message: 'This question has no pending weak revisit'
+            })
+        }
+
+        if (!question.revisitOn || question.revisitOn > today) {
+            return res.status(400).json({
+                message: 'This question is not due for revisit yet'
+            })
+        }
+
+        if (question.revisitStage === 'first') {
+            question.revisitStage = 'second'
+            question.revisitOn = addDays(new Date(), 7)
+
+            await question.save()
+
+            return res.status(200).json({
+                message: 'First revisit completed. Second revisit scheduled after 7 days.',
+                question
+            })
+        }
+
+        question.revisitStage = 'completed'
+        question.revisitOn = null
+
+        await question.save()
+
+        res.status(200).json({
+            message: 'Weak revisit process completed successfully.',
+            question
+        })
     } catch (error) {
         next(error)
     }
