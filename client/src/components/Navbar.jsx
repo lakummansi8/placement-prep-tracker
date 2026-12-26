@@ -26,6 +26,8 @@ const Navbar = () => {
         { name: 'Add Question', path: '/questions/new', icon: '+' },
         { name: 'Revise Today', path: '/revise', icon: '↻' },
         { name: 'Companies', path: '/companies', icon: '▣' },
+        { name: 'AI Mock Interview', path: '/ai-interview', icon: '◎' },
+        { name: 'Preparation Plan', path: '/company-plan', icon: '✦' },
         { name: 'Applications', path: '/applications', icon: '◷' },
         { name: 'Aptitude Practice', path: '/aptitude', icon: '◷' },
         { name: 'Resumes', path: '/resumes', icon: '▤' },

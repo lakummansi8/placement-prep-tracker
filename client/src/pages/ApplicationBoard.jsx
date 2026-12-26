@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -96,6 +95,11 @@ function ApplicationBoard() {
     }
 
     const handleEdit = (application) => {
+        if (application.status?.toLowerCase() === 'rejected') {
+            toast.error('Cannot edit a rejected application.')
+            return
+        }
+
         setFormData({
             companyId: application.companyId?._id || '',
             status: application.status,

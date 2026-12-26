@@ -19,7 +19,9 @@ import ImportQuestionsPage from './pages/ImportQuestionsPage'
 import ResumesPage from './pages/ResumesPage'
 import GroupPage from './pages/GroupPage'
 import MockInterviewPage from './pages/MockInterviewPage'
+import AiInterviewPage from './pages/AiInterviewPage'
 import SessionReport from './pages/SessionReport'
+import CompanyPlanPage from './pages/CompanyPlanPage'
 
 function App() {
     return (
@@ -53,55 +55,53 @@ function App() {
                 />
 
                 <Routes>
-                    {/* Public Routes */}
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
 
-                    {/* Protected Routes */}
                     <Route element={<ProtectedRoute />}>
                         <Route path="/" element={<Dashboard />} />
 
-                        {/* Questions */}
                         <Route path="/questions" element={<Questions />} />
                         <Route path="/questions/new" element={<AddQuestion />} />
 
-                        {/* Revision */}
                         <Route path="/revise" element={<ReviseToday />} />
                         <Route path="/revise-today" element={<ReviseToday />} />
 
-                        {/* Companies */}
                         <Route path="/companies" element={<Companies />} />
                         <Route path="/applications" element={<ApplicationBoard />} />
 
-                        {/* Aptitude Practice */}
                         <Route path="/aptitude" element={<AptitudeTestPage />} />
-
-                        {/* Resumes */}
                         <Route path="/resumes" element={<ResumesPage />} />
-
-                        {/* Study Groups & Leaderboard */}
                         <Route path="/groups" element={<GroupPage />} />
-
-                        {/* Import Questions */}
                         <Route path="/import" element={<ImportQuestionsPage />} />
-
-                        {/* Activity History */}
                         <Route path="/activity" element={<ActivityPage />} />
 
-                        {/* Mock Interview Practice */}
                         <Route
                             path="/companies/:companyId/mock-interview"
                             element={<MockInterviewPage />}
                         />
 
-                        {/* Mock Interview Report */}
+                        <Route
+                            path="/ai-interview"
+                            element={<AiInterviewPage />}
+                        />
+
+                        <Route
+                            path="/companies/:companyId/preparation-plan"
+                            element={<CompanyPlanPage />}
+                        />
+
+                        <Route
+                            path="/company-plan"
+                            element={<CompanyPlanPage />}
+                        />
+
                         <Route
                             path="/mock-sessions/:sessionId"
                             element={<SessionReport />}
                         />
                     </Route>
 
-                    {/* Unknown Routes */}
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </BrowserRouter>

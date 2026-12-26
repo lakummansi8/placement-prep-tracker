@@ -9,6 +9,7 @@ import FilterBar from '../components/FilterBar'
 import QuestionRow from '../components/QuestionRow'
 import QuestionForm from '../components/QuestionForm'
 import RevisitQueue from '../components/RevisitQueue'
+import HintButton from '../components/HintButton'
 
 const Questions = () => {
 
@@ -32,7 +33,6 @@ const Questions = () => {
     const [refreshKey, setRefreshKey] = useState(0)
     const [weakLoadingId, setWeakLoadingId] = useState(null)
 
-    // Fetch all questions from backend
     useEffect(() => {
 
         const fetchQuestions = async () => {
@@ -71,7 +71,6 @@ const Questions = () => {
 
     }, [refreshKey])
 
-    // Get all unique topics
     const topics = [
         ...new Set(
             questions
@@ -80,7 +79,6 @@ const Questions = () => {
         )
     ]
 
-    // Filter questions
     const filteredQuestions = questions.filter((question) => {
 
         const topicMatch = selectedTopic
@@ -94,13 +92,11 @@ const Questions = () => {
         return topicMatch && difficultyMatch
     })
 
-    // Clear filters
     const clearFilters = () => {
         setSelectedTopic('')
         setSelectedDifficulty('')
     }
 
-    // Mark a question as weak
     const handleMarkWeak = async (question) => {
 
         try {
@@ -140,7 +136,6 @@ const Questions = () => {
         }
     }
 
-    // Open edit form
     const handleEdit = (question) => {
 
         setEditingQuestion(question)
@@ -156,7 +151,6 @@ const Questions = () => {
         setEditError('')
     }
 
-    // Handle edit form changes
     const handleEditChange = (e) => {
 
         const { name, value } = e.target
@@ -167,13 +161,11 @@ const Questions = () => {
         }))
     }
 
-    // Cancel editing
     const handleCancelEdit = () => {
         setEditingQuestion(null)
         setEditError('')
     }
 
-    // Save updated question
     const handleUpdate = async (e) => {
 
         e.preventDefault()
@@ -237,7 +229,6 @@ const Questions = () => {
         }
     }
 
-    // Delete question after confirmation
     const confirmDelete = async (question, toastId) => {
 
         toast.dismiss(toastId)
@@ -268,7 +259,6 @@ const Questions = () => {
         }
     }
 
-    // Show delete confirmation
     const handleDelete = (question) => {
 
         toast((t) => (
@@ -345,6 +335,10 @@ const Questions = () => {
         })
     }
 
+    const handleHintApproval = (question, hintData) => {
+        toast.success(`Hint ${hintData.hintNumber} approved for review!`)
+    }
+
     return (
 
         <div className="aurora-dashboard">
@@ -370,7 +364,6 @@ const Questions = () => {
 
                 </div>
 
-                {/* Total Questions */}
                 <div style={{
                     padding: '22px',
                     marginBottom: '25px',
@@ -398,10 +391,8 @@ const Questions = () => {
 
                 </div>
 
-                {/* Weak Question Revisit */}
                 <RevisitQueue />
 
-                {/* Filters */}
                 <FilterBar
                     topics={topics}
                     selectedTopic={selectedTopic}
@@ -411,7 +402,6 @@ const Questions = () => {
                     onClear={clearFilters}
                 />
 
-                {/* Question List */}
                 <div style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -497,14 +487,37 @@ const Questions = () => {
 
                             ) : (
 
-                                <QuestionRow
+                                <div
                                     key={question._id}
-                                    question={question}
-                                    onEdit={handleEdit}
-                                    onDelete={handleDelete}
-                                    onMarkWeak={handleMarkWeak}
-                                    weakLoading={weakLoadingId === question._id}
-                                />
+                                    style={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: '12px'
+                                    }}
+                                >
+
+                                    <QuestionRow
+                                        question={question}
+                                        onEdit={handleEdit}
+                                        onDelete={handleDelete}
+                                        onMarkWeak={handleMarkWeak}
+                                        weakLoading={weakLoadingId === question._id}
+                                    />
+
+                                    <div style={{
+                                        paddingLeft: '12px'
+                                    }}>
+                                        <HintButton
+                                            questionTitle={question.title || ''}
+                                            topic={question.topic || ''}
+                                            studentTried={question.notes || ''}
+                                            onSave={(hintData) =>
+                                                handleHintApproval(question, hintData)
+                                            }
+                                        />
+                                    </div>
+
+                                </div>
 
                             )
 

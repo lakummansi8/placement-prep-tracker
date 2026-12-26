@@ -16,6 +16,26 @@ const companyTopicSchema = new mongoose.Schema({
     }
 }, { _id: false })
 
+const aiPlanDaySchema = new mongoose.Schema({
+    day: {
+        type: Number,
+        required: true,
+        min: 1
+    },
+
+    topic: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    task: {
+        type: String,
+        required: true,
+        trim: true
+    }
+}, { _id: false })
+
 const companySchema = new mongoose.Schema({
 
     userId: {
@@ -54,6 +74,11 @@ const companySchema = new mongoose.Schema({
 
     applyBy: {
         type: Date
+    },
+
+    aiPlan: {
+        type: [aiPlanDaySchema],
+        default: []
     },
 
     status: {
