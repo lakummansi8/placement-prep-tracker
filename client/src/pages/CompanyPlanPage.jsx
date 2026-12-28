@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
 import API from '../api/axios'
 import Navbar from '../components/Navbar'
 import {
@@ -150,12 +151,21 @@ const CompanyPlanPage = () => {
 
             setDays(response.data.aiPlan || days)
             setHasPlan(true)
-            setMessage('Company preparation plan saved successfully.')
+
+            const successMessage =
+                response.data.message ||
+                'Company preparation plan saved successfully.'
+
+            setMessage(successMessage)
+            toast.success(successMessage)
+
         } catch (err) {
-            setError(
+            const errorMessage =
                 err.response?.data?.message ||
                 'Unable to save preparation plan'
-            )
+
+            setError(errorMessage)
+            toast.error(errorMessage)
         } finally {
             setSaving(false)
         }
