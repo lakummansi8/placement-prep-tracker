@@ -37,6 +37,13 @@ const questionSchema = new mongoose.Schema({
         required: true
     },
 
+    problemDescription: {
+        type: String,
+        trim: true,
+        default: '',
+        maxlength: 10000
+    },
+
     notes: {
         type: String,
         trim: true

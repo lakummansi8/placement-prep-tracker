@@ -6,6 +6,7 @@ const HintButton = ({
     questionTitle,
     topic,
     studentTried = '',
+    problemDescription = '',
     onSave
 }) => {
     const [showHints, setShowHints] = useState(false)
@@ -33,6 +34,7 @@ const HintButton = ({
                     questionTitle={questionTitle}
                     topic={topic}
                     studentTried={studentTried}
+                    problemDescription={problemDescription}
                     onSave={onSave}
                     onCancel={() => setShowHints(false)}
                 />

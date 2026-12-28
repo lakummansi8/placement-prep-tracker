@@ -163,6 +163,36 @@ const QuestionRow = ({ question, onEdit, onDelete, onMarkWeak, weakLoading }) =>
 
             </div>
 
+            {question.problemDescription?.trim() && (
+                <div style={{
+                    padding: '15px',
+                    background: 'rgba(184,160,232,0.07)',
+                    border: '1px solid rgba(184,160,232,0.18)',
+                    borderRadius: '10px'
+                }}>
+
+                    <h4 style={{
+                        color: '#B8A0E8',
+                        fontSize: '14px',
+                        margin: '0 0 10px'
+                    }}>
+                        Problem Description
+                    </h4>
+
+                    <p style={{
+                        color: '#E0D8EB',
+                        fontSize: '13px',
+                        lineHeight: '1.7',
+                        whiteSpace: 'pre-wrap',
+                        overflowWrap: 'anywhere',
+                        margin: 0
+                    }}>
+                        {question.problemDescription}
+                    </p>
+
+                </div>
+            )}
+
             <div style={{
                 borderTop: '1px solid rgba(184,160,232,0.12)',
                 paddingTop: '14px',

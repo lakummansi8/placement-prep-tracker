@@ -16,6 +16,7 @@ const getQuestionData = (question) => ({
     topic: question.topic,
     difficulty: question.difficulty,
     solvedOn: question.solvedOn,
+    problemDescription: question.problemDescription || '',
     notes: question.notes
 })
 
@@ -48,7 +49,15 @@ export const getQuestions = async (req, res, next) => {
 // 2. Add a new question
 export const addQuestion = async (req, res, next) => {
     try {
-        let { title, link, topic, difficulty, solvedOn, notes } = req.body
+        let {
+            title,
+            link,
+            topic,
+            difficulty,
+            solvedOn,
+            notes,
+            problemDescription
+        } = req.body
 
         if (
             typeof title !== 'string' ||
@@ -88,6 +97,17 @@ export const addQuestion = async (req, res, next) => {
             })
         }
 
+        if (problemDescription !== undefined) {
+            if (
+                typeof problemDescription !== 'string' ||
+                problemDescription.length > 10000
+            ) {
+                return res.status(400).json({
+                    message: 'Problem description must be text with a maximum of 10000 characters'
+                })
+            }
+        }
+
         const questionDate = solvedOn ? new Date(solvedOn) : new Date()
 
         if (isNaN(questionDate.getTime())) {
@@ -104,6 +124,7 @@ export const addQuestion = async (req, res, next) => {
             difficulty,
             solvedOn: questionDate,
             notes: notes?.trim() || '',
+            problemDescription: problemDescription?.trim() || '',
             revisions: [],
             nextRevision: addDays(questionDate, 3)
         })
@@ -142,7 +163,15 @@ export const updateQuestion = async (req, res, next) => {
 
         const before = getQuestionData(question)
 
-        const { title, link, topic, difficulty, solvedOn, notes } = req.body
+        const {
+            title,
+            link,
+            topic,
+            difficulty,
+            solvedOn,
+            notes,
+            problemDescription
+        } = req.body
 
         if (title !== undefined) {
             if (typeof title !== 'string' || !title.trim()) {
@@ -182,6 +211,19 @@ export const updateQuestion = async (req, res, next) => {
             }
 
             question.notes = notes.trim()
+        }
+
+        if (problemDescription !== undefined) {
+            if (
+                typeof problemDescription !== 'string' ||
+                problemDescription.length > 10000
+            ) {
+                return res.status(400).json({
+                    message: 'Problem description must be text with a maximum of 10000 characters'
+                })
+            }
+
+            question.problemDescription = problemDescription.trim()
         }
 
         if (difficulty !== undefined) {

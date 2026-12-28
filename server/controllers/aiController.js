@@ -342,7 +342,8 @@ export const generateQuestionHint = async (req, res) => {
             questionTitle,
             topic,
             hintNumber,
-            studentTried
+            studentTried,
+            problemDescription = ''
         } = req.body
 
         if (
@@ -356,10 +357,18 @@ export const generateQuestionHint = async (req, res) => {
             hintNumber < 1 ||
             hintNumber > 3 ||
             typeof studentTried !== 'string' ||
-            studentTried.length > 1000
+            studentTried.length > 1000 ||
+            typeof problemDescription !== 'string' ||
+            problemDescription.length > 10000
         ) {
             return res.status(400).json({
                 message: 'Please provide valid question details and hint number'
+            })
+        }
+
+        if (!problemDescription.trim()) {
+            return res.status(400).json({
+                message: 'Please add the problem description before generating a hint'
             })
         }
 
@@ -369,6 +378,7 @@ export const generateQuestionHint = async (req, res) => {
                 data: {
                     questionTitle: questionTitle.trim(),
                     topic: topic.trim(),
+                    problemDescription: problemDescription.trim(),
                     hintNumber,
                     studentTried: studentTried.trim()
                 },

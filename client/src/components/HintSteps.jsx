@@ -7,6 +7,7 @@ const HintSteps = ({
     questionTitle,
     topic,
     studentTried,
+    problemDescription = '',
     onSave,
     onCancel
 }) => {
@@ -28,7 +29,8 @@ const HintSteps = ({
                 questionTitle,
                 topic,
                 hintNumber,
-                studentTried
+                studentTried,
+                problemDescription
             })
 
             const hint = response.data?.hint

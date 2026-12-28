@@ -7,7 +7,6 @@ import API from '../api/axios'
 import Navbar from '../components/Navbar'
 import FilterBar from '../components/FilterBar'
 import QuestionRow from '../components/QuestionRow'
-import QuestionForm from '../components/QuestionForm'
 import RevisitQueue from '../components/RevisitQueue'
 import HintButton from '../components/HintButton'
 
@@ -25,7 +24,8 @@ const Questions = () => {
         link: '',
         topic: '',
         difficulty: '',
-        notes: ''
+        notes: '',
+        problemDescription: ''
     })
 
     const [editLoading, setEditLoading] = useState(false)
@@ -42,7 +42,6 @@ const Questions = () => {
                 setError('')
 
                 const response = await API.get('/questions')
-
                 const data = response.data
 
                 const questionList = Array.isArray(data)
@@ -144,8 +143,9 @@ const Questions = () => {
             title: question.title || '',
             link: question.link || '',
             topic: question.topic || '',
-            difficulty: question.difficulty || '',
-            notes: question.notes || ''
+            difficulty: (question.difficulty || '').trim().toLowerCase(),
+            notes: question.notes || '',
+            problemDescription: question.problemDescription || ''
         })
 
         setEditError('')
@@ -169,7 +169,6 @@ const Questions = () => {
     const handleUpdate = async (e) => {
 
         e.preventDefault()
-
         setEditError('')
 
         if (
@@ -179,6 +178,11 @@ const Questions = () => {
             !editFormData.difficulty
         ) {
             setEditError('Please fill in all required fields.')
+            return
+        }
+
+        if (editFormData.problemDescription.length > 10000) {
+            setEditError('Problem Description cannot exceed 10000 characters.')
             return
         }
 
@@ -193,13 +197,15 @@ const Questions = () => {
                     link: editFormData.link.trim(),
                     topic: editFormData.topic.trim(),
                     difficulty: editFormData.difficulty,
-                    notes: editFormData.notes.trim()
+                    notes: editFormData.notes.trim(),
+                    problemDescription: editFormData.problemDescription.trim()
                 }
             )
 
             const updatedQuestion = response.data.question || {
                 ...editingQuestion,
-                ...editFormData
+                ...editFormData,
+                difficulty: editFormData.difficulty
             }
 
             setQuestions((previousQuestions) =>
@@ -253,7 +259,7 @@ const Questions = () => {
 
             toast.error(
                 err.response?.data?.message ||
-                'Unable to delete the question. Please try again.'
+                'Unable to delete the question.'
             )
 
         }
@@ -337,6 +343,26 @@ const Questions = () => {
 
     const handleHintApproval = (question, hintData) => {
         toast.success(`Hint ${hintData.hintNumber} approved for review!`)
+    }
+
+    const inputStyle = {
+        width: '100%',
+        padding: '11px 13px',
+        background: 'rgba(255,255,255,0.06)',
+        border: '1px solid rgba(184,160,232,0.25)',
+        borderRadius: '8px',
+        color: '#F1ECF8',
+        fontSize: '14px',
+        outline: 'none',
+        boxSizing: 'border-box'
+    }
+
+    const labelStyle = {
+        display: 'block',
+        color: '#D8CCE8',
+        fontSize: '13px',
+        fontWeight: '600',
+        marginBottom: '7px'
     }
 
     return (
@@ -473,15 +499,212 @@ const Questions = () => {
                                         Edit Question
                                     </h2>
 
-                                    <QuestionForm
-                                        formData={editFormData}
-                                        onChange={handleEditChange}
-                                        onSubmit={handleUpdate}
-                                        loading={editLoading}
-                                        error={editError}
-                                        submitLabel="Save Changes"
-                                        onCancel={handleCancelEdit}
-                                    />
+                                    <form onSubmit={handleUpdate}>
+
+                                        <div style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '16px'
+                                        }}>
+
+                                            <div>
+                                                <label style={labelStyle}>
+                                                    Question Title *
+                                                </label>
+
+                                                <input
+                                                    type="text"
+                                                    name="title"
+                                                    value={editFormData.title}
+                                                    onChange={handleEditChange}
+                                                    required
+                                                    style={inputStyle}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label style={labelStyle}>
+                                                    Problem Link *
+                                                </label>
+
+                                                <input
+                                                    type="url"
+                                                    name="link"
+                                                    value={editFormData.link}
+                                                    onChange={handleEditChange}
+                                                    required
+                                                    style={inputStyle}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label style={labelStyle}>
+                                                    Topic *
+                                                </label>
+
+                                                <input
+                                                    type="text"
+                                                    name="topic"
+                                                    value={editFormData.topic}
+                                                    onChange={handleEditChange}
+                                                    required
+                                                    style={inputStyle}
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label style={labelStyle}>
+                                                    Difficulty *
+                                                </label>
+
+                                                <select
+                                                    name="difficulty"
+                                                    value={editFormData.difficulty}
+                                                    onChange={handleEditChange}
+                                                    required
+                                                    style={{
+                                                        width: '100%',
+                                                        padding: '13px 14px',
+                                                        boxSizing: 'border-box',
+                                                        background: '#30283F',
+                                                        color: '#F1ECF8',
+                                                        border: '1px solid rgba(184,160,232,0.25)',
+                                                        borderRadius: '10px',
+                                                        fontSize: '14px',
+                                                        outline: 'none',
+                                                        cursor: 'pointer'
+                                                    }}
+                                                >
+                                                    <option value="" style={{
+                                                        background: '#30283F',
+                                                        color: '#F1ECF8'
+                                                    }}>
+                                                        Select Difficulty
+                                                    </option>
+
+                                                    <option value="easy" style={{
+                                                        background: '#30283F',
+                                                        color: '#F1ECF8'
+                                                    }}>
+                                                        Easy
+                                                    </option>
+
+                                                    <option value="medium" style={{
+                                                        background: '#30283F',
+                                                        color: '#F1ECF8'
+                                                    }}>
+                                                        Medium
+                                                    </option>
+
+                                                    <option value="hard" style={{
+                                                        background: '#30283F',
+                                                        color: '#F1ECF8'
+                                                    }}>
+                                                        Hard
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            <div>
+                                                <label style={labelStyle}>
+                                                    Problem Description
+                                                </label>
+
+                                                <textarea
+                                                    name="problemDescription"
+                                                    value={editFormData.problemDescription}
+                                                    onChange={handleEditChange}
+                                                    placeholder="Paste the complete coding problem statement here..."
+                                                    maxLength={10000}
+                                                    rows={7}
+                                                    style={{
+                                                        ...inputStyle,
+                                                        resize: 'vertical',
+                                                        lineHeight: '1.6'
+                                                    }}
+                                                />
+
+                                                <p style={{
+                                                    color: '#AFA4BE',
+                                                    fontSize: '12px',
+                                                    margin: '5px 0 0',
+                                                    textAlign: 'right'
+                                                }}>
+                                                    {editFormData.problemDescription.length}/10000 characters
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <label style={labelStyle}>
+                                                    Your Notes
+                                                </label>
+
+                                                <textarea
+                                                    name="notes"
+                                                    value={editFormData.notes}
+                                                    onChange={handleEditChange}
+                                                    placeholder="Add your approach or notes..."
+                                                    rows={3}
+                                                    style={{
+                                                        ...inputStyle,
+                                                        resize: 'vertical'
+                                                    }}
+                                                />
+                                            </div>
+
+                                            {editError && (
+                                                <p style={{
+                                                    color: '#FF9B9B',
+                                                    fontSize: '13px',
+                                                    margin: 0
+                                                }}>
+                                                    {editError}
+                                                </p>
+                                            )}
+
+                                            <div style={{
+                                                display: 'flex',
+                                                gap: '10px',
+                                                flexWrap: 'wrap'
+                                            }}>
+
+                                                <button
+                                                    type="submit"
+                                                    disabled={editLoading}
+                                                    style={{
+                                                        padding: '11px 20px',
+                                                        background: '#B8A0E8',
+                                                        color: '#211B32',
+                                                        border: 'none',
+                                                        borderRadius: '8px',
+                                                        fontWeight: '700',
+                                                        cursor: editLoading ? 'not-allowed' : 'pointer'
+                                                    }}
+                                                >
+                                                    {editLoading ? 'Saving...' : 'Save Changes'}
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={handleCancelEdit}
+                                                    disabled={editLoading}
+                                                    style={{
+                                                        padding: '11px 20px',
+                                                        background: 'rgba(255,255,255,0.08)',
+                                                        color: '#F1ECF8',
+                                                        border: '1px solid rgba(184,160,232,0.25)',
+                                                        borderRadius: '8px',
+                                                        cursor: 'pointer'
+                                                    }}
+                                                >
+                                                    Cancel
+                                                </button>
+
+                                            </div>
+
+                                        </div>
+
+                                    </form>
 
                                 </div>
 
@@ -511,6 +734,7 @@ const Questions = () => {
                                             questionTitle={question.title || ''}
                                             topic={question.topic || ''}
                                             studentTried={question.notes || ''}
+                                            problemDescription={question.problemDescription || ''}
                                             onSave={(hintData) =>
                                                 handleHintApproval(question, hintData)
                                             }
