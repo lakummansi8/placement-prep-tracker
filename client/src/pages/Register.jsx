@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -15,12 +14,35 @@ function Register() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
+    // All five password requirements must pass.
+    const getPasswordStrength = () => {
+        let score = 0
+
+        if (password.length >= 8) score++
+        if (/[A-Z]/.test(password)) score++
+        if (/[a-z]/.test(password)) score++
+        if (/[0-9]/.test(password)) score++
+        if (/[^A-Za-z0-9]/.test(password)) score++
+
+        return score
+    }
+
+    const passwordStrength = getPasswordStrength()
+    const isPasswordValid = passwordStrength === 5
+
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
 
         if (!name.trim() || !email.trim() || !password.trim()) {
             setError('Please fill in all fields.')
+            return
+        }
+
+        if (!isPasswordValid) {
+            setError(
+                'Password must meet all five requirements: 8 characters, uppercase, lowercase, number and symbol.'
+            )
             return
         }
 
@@ -145,7 +167,10 @@ function Register() {
                                 <input
                                     type={showPassword ? 'text' : 'password'}
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
+                                    onChange={(e) => {
+                                        setPassword(e.target.value)
+                                        setError('')
+                                    }}
                                     placeholder="Create a password"
                                     style={{
                                         ...inputStyle,
@@ -153,7 +178,6 @@ function Register() {
                                         paddingRight: '48px'
                                     }}
                                     required
-                                    minLength="6"
                                 />
 
                                 <button
@@ -192,6 +216,15 @@ function Register() {
                             </div>
 
                             <PasswordStrengthBar password={password} />
+
+                            <p style={{
+                                color: '#B8ADC9',
+                                fontSize: '12px',
+                                margin: '5px 0 0',
+                                lineHeight: '1.6'
+                            }}>
+                                Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special symbol. All five requirements are compulsory.
+                            </p>
                         </div>
 
                         {error && (
@@ -202,22 +235,28 @@ function Register() {
 
                         <button
                             type="submit"
-                            disabled={loading}
+                            disabled={loading || !isPasswordValid}
                             style={{
                                 width: '100%',
                                 marginTop: '12px',
                                 padding: '13px',
                                 border: 'none',
                                 borderRadius: '10px',
-                                background: 'linear-gradient(135deg, #B8A0E8, #D5A5CB)',
-                                color: '#211B32',
+                                background: isPasswordValid
+                                    ? 'linear-gradient(135deg, #B8A0E8, #D5A5CB)'
+                                    : 'rgba(255,255,255,0.12)',
+                                color: isPasswordValid ? '#211B32' : '#AFA4BE',
                                 fontSize: '14px',
                                 fontWeight: '700',
-                                cursor: loading ? 'not-allowed' : 'pointer',
+                                cursor: loading || !isPasswordValid
+                                    ? 'not-allowed'
+                                    : 'pointer',
                                 opacity: loading ? 0.7 : 1
                             }}
                         >
-                            {loading ? 'Creating Account...' : 'Create Account'}
+                            {loading
+                                ? 'Creating Account...'
+                                : 'Create Account'}
                         </button>
 
                     </form>
