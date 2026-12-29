@@ -50,46 +50,81 @@ function TopicAccuracyChart({ topicScores = [] }) {
             {
                 label: 'Accuracy',
                 data: topicScores.map(item => item.accuracy),
-                backgroundColor: 'rgba(184, 160, 232, 0.75)',
+                backgroundColor: 'rgba(184, 160, 232, 0.78)',
                 borderColor: '#B8A0E8',
                 borderWidth: 1,
-                borderRadius: 8,
-                maxBarThickness: 45
+                borderRadius: {
+                    topLeft: 8,
+                    topRight: 8,
+                    bottomLeft: 0,
+                    bottomRight: 0
+                },
+                maxBarThickness: 48,
+                categoryPercentage: 0.7,
+                barPercentage: 0.8
             }
         ]
     }
 
     const options = {
-        indexAxis: 'y',
+        indexAxis: 'x',
         responsive: true,
         maintainAspectRatio: false,
+
         plugins: {
             legend: {
                 display: false
             },
             tooltip: {
+                backgroundColor: '#211B32',
+                titleColor: '#F0EAF7',
+                bodyColor: '#D7C6F5',
+                borderColor: 'rgba(184,160,232,0.35)',
+                borderWidth: 1,
+                padding: 12,
                 callbacks: {
-                    label: context => `Accuracy: ${context.parsed.x}%`
+                    label: context => `Accuracy: ${context.parsed.y}%`
                 }
             }
         },
+
         scales: {
             x: {
-                beginAtZero: true,
-                max: 100,
                 ticks: {
-                    color: '#B9AEC9',
-                    callback: value => `${value}%`
+                    color: '#F0EAF7',
+                    autoSkip: true,
+                    maxRotation: 35,
+                    minRotation: 0,
+                    padding: 10,
+                    font: {
+                        size: 12
+                    }
                 },
                 grid: {
-                    color: 'rgba(184,160,232,0.10)'
+                    display: false
+                },
+                border: {
+                    color: 'rgba(184,160,232,0.2)'
                 }
             },
+
             y: {
+                beginAtZero: true,
+                min: 0,
+                max: 100,
+
                 ticks: {
-                    color: '#F0EAF7'
+                    stepSize: 10,
+                    color: '#B9AEC9',
+                    padding: 10,
+                    callback: value => `${value}%`
                 },
+
                 grid: {
+                    color: 'rgba(184,160,232,0.10)'
+                },
+
+                border: {
                     display: false
                 }
             }
@@ -102,7 +137,9 @@ function TopicAccuracyChart({ topicScores = [] }) {
             border: '1px solid rgba(184,160,232,0.18)',
             borderRadius: '18px',
             padding: '25px',
-            color: '#F0EAF7'
+            color: '#F0EAF7',
+            width: '100%',
+            boxSizing: 'border-box'
         }}>
             <h3 style={{
                 fontSize: '18px',
@@ -112,7 +149,8 @@ function TopicAccuracyChart({ topicScores = [] }) {
             </h3>
 
             <div style={{
-                height: `${Math.max(250, topicScores.length * 55)}px`,
+                height: '380px',
+                width: '100%',
                 position: 'relative'
             }}>
                 <Bar data={data} options={options} />
