@@ -1,4 +1,7 @@
 
+import toast from 'react-hot-toast'
+import HintButton from './HintButton'
+
 const ReviseCard = ({
     question,
     index,
@@ -9,6 +12,10 @@ const ReviseCard = ({
 }) => {
 
     const nextInterval = revisionCount === 0 ? 7 : 15
+
+    const handleHintApproval = (hintData) => {
+        toast.success(`Hint ${hintData.hintNumber} approved for review!`)
+    }
 
     return (
         <div
@@ -156,6 +163,17 @@ const ReviseCard = ({
                     </div>
                 </div>
             )}
+
+            {/* Existing AI Give Hint Feature */}
+            <div style={{ marginTop: '20px' }}>
+                <HintButton
+                    questionTitle={question.title || ''}
+                    topic={question.topic || ''}
+                    studentTried={question.notes || ''}
+                    problemDescription={question.problemDescription || ''}
+                    onSave={handleHintApproval}
+                />
+            </div>
 
             <button
                 type="button"
