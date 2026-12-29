@@ -51,7 +51,9 @@ const CompanyPlanPage = () => {
 
     const handleGenerate = async () => {
         if (!companyId) {
-            setError('Please select a company')
+            const errorMessage = 'Please select a company'
+            setError(errorMessage)
+            toast.error(errorMessage)
             return
         }
 
@@ -67,11 +69,16 @@ const CompanyPlanPage = () => {
             setDays(response.data.days || [])
             setHasPlan(true)
             setMessage('Plan generated successfully. Please review it.')
+            toast.success('Preparation plan generated successfully.')
+
         } catch (err) {
-            setError(
+            const errorMessage =
                 err.response?.data?.message ||
                 'Unable to generate preparation plan'
-            )
+
+            setError(errorMessage)
+            toast.error(errorMessage)
+
         } finally {
             setLoading(false)
         }
@@ -166,6 +173,7 @@ const CompanyPlanPage = () => {
 
             setError(errorMessage)
             toast.error(errorMessage)
+
         } finally {
             setSaving(false)
         }
