@@ -18,6 +18,8 @@ const Questions = () => {
     const [selectedTopic, setSelectedTopic] = useState('')
     const [selectedDifficulty, setSelectedDifficulty] = useState('')
     const [editingQuestion, setEditingQuestion] = useState(null)
+    const [showWeakRevisit, setShowWeakRevisit] = useState(false)
+    const [weakDueCount, setWeakDueCount] = useState(0)
 
     const [editFormData, setEditFormData] = useState({
         title: '',
@@ -69,6 +71,31 @@ const Questions = () => {
         fetchQuestions()
 
     }, [refreshKey])
+
+    useEffect(() => {
+
+        const fetchWeakCount = async () => {
+
+            try {
+                const response = await API.get('/questions/revisit')
+                const data = response.data
+
+                const questionList = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data.questions)
+                        ? data.questions
+                        : []
+
+                setWeakDueCount(questionList.length)
+
+            } catch (err) {
+                console.error('Unable to load weak question count:', err)
+            }
+        }
+
+        fetchWeakCount()
+
+    }, [refreshKey, showWeakRevisit])
 
     const topics = [
         ...new Set(
@@ -122,6 +149,8 @@ const Questions = () => {
                 response.data.message ||
                 'Question marked weak successfully!'
             )
+
+            setRefreshKey((key) => key + 1)
 
         } catch (err) {
 
@@ -254,6 +283,7 @@ const Questions = () => {
             }
 
             toast.success('Question deleted successfully!')
+            setRefreshKey((key) => key + 1)
 
         } catch (err) {
 
@@ -417,7 +447,154 @@ const Questions = () => {
 
                 </div>
 
-                <RevisitQueue />
+                {/* Visible collapsible Weak Question Revisit */}
+
+                <div style={{
+                    marginBottom: '24px',
+                    borderRadius: '15px',
+                    overflow: 'hidden',
+                    background: 'linear-gradient(120deg, rgba(103,79,145,0.35), rgba(61,48,83,0.85))',
+                    border: '1px solid rgba(184,160,232,0.65)',
+                    boxShadow: '0 0 22px rgba(184,160,232,0.16)'
+                }}>
+
+                    <button
+                        type="button"
+                        onClick={() => setShowWeakRevisit(!showWeakRevisit)}
+                        aria-expanded={showWeakRevisit}
+                        style={{
+                            width: '100%',
+                            padding: '19px 22px',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '15px',
+                            background: 'transparent',
+                            border: 'none',
+                            color: '#F1ECF8',
+                            cursor: 'pointer',
+                            textAlign: 'left'
+                        }}
+                    >
+
+                        <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '14px'
+                        }}>
+
+                            <div style={{
+                                width: '43px',
+                                height: '43px',
+                                minWidth: '43px',
+                                borderRadius: '12px',
+                                background: 'rgba(184,160,232,0.22)',
+                                border: '1px solid rgba(184,160,232,0.55)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                            }}>
+
+                                <svg
+                                    width="23"
+                                    height="23"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="#D8C8FF"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M12 3v3" />
+                                    <path d="M12 18v3" />
+                                    <path d="M3 12h3" />
+                                    <path d="M18 12h3" />
+                                    <circle cx="12" cy="12" r="5" />
+                                </svg>
+
+                            </div>
+
+                            <div>
+
+                                <span style={{
+                                    display: 'block',
+                                    fontSize: '16px',
+                                    fontWeight: '750',
+                                    color: '#F1ECF8'
+                                }}>
+                                    Weak Question Revisit
+                                </span>
+
+                                <span style={{
+                                    display: 'block',
+                                    marginTop: '5px',
+                                    fontSize: '12px',
+                                    color: '#D0C4E3'
+                                }}>
+                                    SMART REVISION · Review your weak questions
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '12px'
+                        }}>
+
+                            <span style={{
+                                padding: '7px 12px',
+                                borderRadius: '8px',
+                                background: 'rgba(184,160,232,0.23)',
+                                border: '1px solid rgba(184,160,232,0.5)',
+                                color: '#E4D8FF',
+                                fontSize: '12px',
+                                fontWeight: '750',
+                                whiteSpace: 'nowrap'
+                            }}>
+                                {weakDueCount} Due
+                            </span>
+
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="#D8C8FF"
+                                strokeWidth="2.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                style={{
+                                    transform: showWeakRevisit
+                                        ? 'rotate(180deg)'
+                                        : 'rotate(0deg)',
+                                    transition: 'transform 0.2s ease'
+                                }}
+                            >
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+
+                        </div>
+
+                    </button>
+
+                    {showWeakRevisit && (
+
+                        <div style={{
+                            padding: '0 16px 16px',
+                            borderTop: '1px solid rgba(184,160,232,0.3)',
+                            background: 'rgba(25,20,38,0.35)'
+                        }}>
+
+                            <RevisitQueue />
+
+                        </div>
+
+                    )}
+
+                </div>
 
                 <FilterBar
                     topics={topics}
