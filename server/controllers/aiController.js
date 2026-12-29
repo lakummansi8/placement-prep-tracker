@@ -423,6 +423,19 @@ const getDaysLeft = (applyBy) => {
     )
 }
 
+// Only allow preparation plans when the deadline is within 7 days.
+const getPreparationPlanDeadlineError = (daysLeft) => {
+    if (daysLeft <= 0) {
+        return 'This company deadline is overdue or is today. A preparation plan cannot be generated.'
+    }
+
+    if (daysLeft > 7) {
+        return 'The company deadline is more than 7 days away. You can generate your preparation plan when it is within 7 days.'
+    }
+
+    return null
+}
+
 const getSolvedQuestionsByTopic = async (userId, topics) => {
     const questions = await Question.find({
         userId
@@ -517,6 +530,16 @@ export const generateCompanyPlan = async (req, res) => {
             })
         }
 
+        const daysLeft = getDaysLeft(company.applyBy)
+
+        const deadlineError = getPreparationPlanDeadlineError(daysLeft)
+
+        if (deadlineError) {
+            return res.status(400).json({
+                message: deadlineError
+            })
+        }
+
         if (!company.topics || company.topics.length === 0) {
             return res.status(400).json({
                 message: 'Please add company topics before generating a plan'
@@ -533,14 +556,6 @@ export const generateCompanyPlan = async (req, res) => {
         ) {
             return res.status(400).json({
                 message: 'Company preparation details are too long'
-            })
-        }
-
-        const daysLeft = getDaysLeft(company.applyBy)
-
-        if (daysLeft < 1 || daysLeft > 365) {
-            return res.status(400).json({
-                message: 'Company date must be between 1 and 365 days away'
             })
         }
 
@@ -616,20 +631,25 @@ export const saveCompanyPlan = async (req, res) => {
             })
         }
 
-        if (!company.applyBy) {
+        if (!company.applyBy || !Number.isFinite(new Date(company.applyBy).getTime())) {
             return res.status(400).json({
-                message: 'Company date is missing'
+                message: 'Company date is missing or invalid'
             })
         }
 
         const daysLeft = getDaysLeft(company.applyBy)
+
+        const deadlineError = getPreparationPlanDeadlineError(daysLeft)
+
+        if (deadlineError) {
+            return res.status(400).json({
+                message: deadlineError
+            })
+        }
+
         const allowedTopics = (company.topics || []).map(topic => topic.name)
 
-        if (
-            daysLeft < 1 ||
-            daysLeft > 365 ||
-            !validatePlanDays(days, daysLeft, allowedTopics)
-        ) {
+        if (!validatePlanDays(days, daysLeft, allowedTopics)) {
             return res.status(400).json({
                 message: 'Please provide a valid complete preparation plan'
             })
