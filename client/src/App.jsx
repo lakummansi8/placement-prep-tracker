@@ -23,6 +23,7 @@ import AiInterviewPage from './pages/AiInterviewPage'
 import SessionReport from './pages/SessionReport'
 import CompanyPlanPage from './pages/CompanyPlanPage'
 import SkillTreePage from './pages/SkillTreePage'
+import StoryWallPage from './pages/StoryWallPage'
 
 function App() {
     return (
@@ -78,6 +79,7 @@ function App() {
                         <Route path="/activity" element={<ActivityPage />} />
 
                         <Route path="/skill-tree" element={<SkillTreePage />} />
+                        <Route path="/stories" element={<StoryWallPage />} />
 
                         <Route
                             path="/companies/:companyId/mock-interview"
