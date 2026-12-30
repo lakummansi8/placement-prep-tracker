@@ -2,9 +2,9 @@
 const SkillNodeCard = ({ node, onEdit }) => {
     const {
         topic,
-        solvedCount,
-        targetCount,
-        progress,
+        solvedCount = 0,
+        targetCount = 5,
+        progress = 0,
         unlocked,
         completed,
         needs = []
@@ -22,14 +22,18 @@ const SkillNodeCard = ({ node, onEdit }) => {
             ? 'Unlocked'
             : 'Locked'
 
+    const safeProgress = Math.min(100, Math.max(0, Number(progress) || 0))
+
     return (
         <div style={{
             width: '100%',
             boxSizing: 'border-box',
             padding: 'clamp(16px, 3vw, 25px)',
             borderRadius: '16px',
-            background: 'linear-gradient(110deg, rgba(65,51,84,0.75), rgba(42,34,59,0.55))',
-            border: '1px solid rgba(184,160,232,0.22)',
+            background: completed
+                ? 'linear-gradient(110deg, rgba(48,85,76,0.35), rgba(42,34,59,0.65))'
+                : 'linear-gradient(110deg, rgba(65,51,84,0.75), rgba(42,34,59,0.55))',
+            border: `1px solid ${completed ? 'rgba(168,216,203,0.3)' : 'rgba(184,160,232,0.22)'}`,
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
             gap: '24px',
@@ -133,23 +137,45 @@ const SkillNodeCard = ({ node, onEdit }) => {
                     )}
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => onEdit?.(node)}
-                    style={{
+                {/* Completed topics cannot be edited */}
+                {!completed && (
+                    <button
+                        type="button"
+                        onClick={() => onEdit?.(node)}
+                        style={{
+                            marginTop: '20px',
+                            padding: '10px 18px',
+                            borderRadius: '9px',
+                            background: 'rgba(184,160,232,0.15)',
+                            border: '1px solid rgba(184,160,232,0.35)',
+                            color: '#D8C8F2',
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            transition: 'background 0.2s ease'
+                        }}
+                    >
+                        ✎ Edit Topic
+                    </button>
+                )}
+
+                {completed && (
+                    <div style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '7px',
                         marginTop: '20px',
-                        padding: '9px 18px',
+                        padding: '9px 13px',
                         borderRadius: '9px',
-                        background: 'rgba(184,160,232,0.15)',
-                        border: '1px solid rgba(184,160,232,0.35)',
-                        color: '#D8C8F2',
+                        background: 'rgba(168,216,203,0.09)',
+                        border: '1px solid rgba(168,216,203,0.2)',
+                        color: '#A8D8CB',
                         fontSize: '12px',
-                        fontWeight: '700',
-                        cursor: 'pointer'
-                    }}
-                >
-                    Edit Topic
-                </button>
+                        fontWeight: '700'
+                    }}>
+                        ✓ Goal achieved
+                    </div>
+                )}
             </div>
 
             {/* Progress information */}
@@ -176,7 +202,7 @@ const SkillNodeCard = ({ node, onEdit }) => {
                         color: accent,
                         fontSize: '18px'
                     }}>
-                        {progress}%
+                        {safeProgress}%
                     </strong>
                 </div>
 
@@ -188,7 +214,7 @@ const SkillNodeCard = ({ node, onEdit }) => {
                     overflow: 'hidden'
                 }}>
                     <div style={{
-                        width: `${progress}%`,
+                        width: `${safeProgress}%`,
                         height: '100%',
                         background: `linear-gradient(90deg, ${accent}, #D5A5CB)`,
                         borderRadius: '20px',
