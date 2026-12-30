@@ -1,4 +1,3 @@
-
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -16,6 +15,7 @@ import applicationRoutes from './routes/applicationRoutes.js'
 import activityRoutes from './routes/activityRoutes.js'
 import aptitudeRoutes from './routes/aptitudeRoutes.js'
 import aiRoutes from './routes/aiRoutes.js'
+import skillTreeRoutes from './routes/skillTreeRoutes.js'
 
 import errorHandler from './middleware/errorHandler.js'
 
@@ -42,13 +42,13 @@ app.use('/api/applications', applicationRoutes)
 app.use('/api/activity', activityRoutes)
 app.use('/api/aptitude', aptitudeRoutes)
 app.use('/api/ai', aiRoutes)
+app.use('/api/skill-tree', skillTreeRoutes)
 
 app.use(errorHandler)
 
 connectDB()
 
 const PORT = process.env.PORT || 5000
-
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
 })
