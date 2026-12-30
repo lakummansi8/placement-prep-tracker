@@ -20,7 +20,8 @@ import {
     History,
     LogOut,
     X,
-    Menu
+    Menu,
+    BookHeart
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -76,6 +77,7 @@ const Navbar = () => {
         { name: 'Companies', path: '/companies', icon: Building2 },
         { name: 'Skill Tree', path: '/skill-tree', icon: GitBranch },
         { name: 'Interview Story Wall', path: '/stories', icon: MessageSquareText },
+        { name: 'My Best Stories (STAR)', path: '/star-stories', icon: BookHeart },
         { name: 'AI Mock Interview', path: '/ai-interview', icon: Bot },
         { name: 'Preparation Plan', path: '/company-plan', icon: ClipboardList },
         { name: 'Applications', path: '/applications', icon: BriefcaseBusiness },

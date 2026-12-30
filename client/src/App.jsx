@@ -25,6 +25,7 @@ import CompanyPlanPage from './pages/CompanyPlanPage'
 import SkillTreePage from './pages/SkillTreePage'
 import StoryWallPage from './pages/StoryWallPage'
 import SpeakAloudPage from './pages/SpeakAloudPage'
+import StarStoriesPage from './pages/StarStoriesPage'
 
 function App() {
     return (
@@ -82,7 +83,17 @@ function App() {
                         <Route path="/skill-tree" element={<SkillTreePage />} />
                         <Route path="/stories" element={<StoryWallPage />} />
 
-                        <Route path="/speak-aloud" element={<SpeakAloudPage />} />
+                        {/* Speak Aloud */}
+                        <Route
+                            path="/speak-aloud"
+                            element={<SpeakAloudPage />}
+                        />
+
+                        {/* My Best Stories (STAR) */}
+                        <Route
+                            path="/star-stories"
+                            element={<StarStoriesPage />}
+                        />
 
                         <Route
                             path="/companies/:companyId/mock-interview"

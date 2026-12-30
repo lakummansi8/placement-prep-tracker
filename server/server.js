@@ -19,6 +19,7 @@ import aiRoutes from './routes/aiRoutes.js'
 import skillTreeRoutes from './routes/skillTreeRoutes.js'
 import storyRoutes from './routes/storyRoutes.js'
 import speakPracticeRoutes from './routes/speakPracticeRoutes.js'
+import starStoryRoutes from './routes/starStoryRoutes.js'
 
 import errorHandler from './middleware/errorHandler.js'
 
@@ -47,7 +48,12 @@ app.use('/api/aptitude', aptitudeRoutes)
 app.use('/api/ai', aiRoutes)
 app.use('/api/skill-tree', skillTreeRoutes)
 app.use('/api/stories', storyRoutes)
+
+// Speak Aloud
 app.use('/api', speakPracticeRoutes)
+
+// My Best Stories (STAR)
+app.use('/api/star-stories', starStoryRoutes)
 
 app.use(errorHandler)
 
