@@ -1,6 +1,7 @@
 
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import Navbar from './Navbar'
 
 const ProtectedRoute = () => {
     const { token, isLoading } = useAuth()
@@ -25,7 +26,12 @@ const ProtectedRoute = () => {
         return <Navigate to="/login" replace />
     }
 
-    return <Outlet />
+    return (
+        <>
+            <Navbar />
+            <Outlet />
+        </>
+    )
 }
 
 export default ProtectedRoute

@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
     House,
@@ -23,6 +23,8 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
+const SCROLL_KEY = 'placement-sidebar-scroll'
+
 const Navbar = () => {
     const { user, logout } = useAuth()
     const navigate = useNavigate()
@@ -30,11 +32,35 @@ const Navbar = () => {
 
     const [menuOpen, setMenuOpen] = useState(false)
 
+    const sidebarLinksRef = useRef(null)
+
     useEffect(() => {
         setMenuOpen(false)
     }, [location.pathname])
 
+    // Restore sidebar position whenever Navbar mounts or route changes.
+    useLayoutEffect(() => {
+        const sidebar = sidebarLinksRef.current
+
+        if (!sidebar) return
+
+        const savedPosition = sessionStorage.getItem(SCROLL_KEY)
+
+        if (savedPosition !== null) {
+            sidebar.scrollTop = Number(savedPosition)
+        }
+    }, [location.pathname])
+
+    // Save sidebar position continuously while scrolling.
+    const handleSidebarScroll = (event) => {
+        sessionStorage.setItem(
+            SCROLL_KEY,
+            String(event.currentTarget.scrollTop)
+        )
+    }
+
     const handleLogout = () => {
+        sessionStorage.removeItem(SCROLL_KEY)
         logout()
         setMenuOpen(false)
         navigate('/login')
@@ -158,7 +184,9 @@ const Navbar = () => {
 
                 {/* Scrollable Navigation Links */}
                 <nav
+                    ref={sidebarLinksRef}
                     className="aurora-sidebar-links"
+                    onScroll={handleSidebarScroll}
                     style={{
                         flex: '1 1 auto',
                         minHeight: 0,
