@@ -1,6 +1,26 @@
 
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+    House,
+    BookOpen,
+    Plus,
+    RefreshCw,
+    Building2,
+    GitBranch,
+    MessageSquareText,
+    Bot,
+    ClipboardList,
+    BriefcaseBusiness,
+    Calculator,
+    FileUser,
+    UsersRound,
+    Upload,
+    History,
+    LogOut,
+    X,
+    Menu
+} from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const Navbar = () => {
@@ -21,21 +41,21 @@ const Navbar = () => {
     }
 
     const links = [
-        { name: 'Dashboard', path: '/', icon: '⌂' },
-        { name: 'My Questions', path: '/questions', icon: '▤' },
-        { name: 'Add Question', path: '/questions/new', icon: '+' },
-        { name: 'Revise Today', path: '/revise', icon: '↻' },
-        { name: 'Companies', path: '/companies', icon: '▣' },
-        { name: 'Skill Tree', path: '/skill-tree', icon: '⌘' },
-        { name: 'Interview Story Wall', path: '/stories', icon: '✧' },
-        { name: 'AI Mock Interview', path: '/ai-interview', icon: '◎' },
-        { name: 'Preparation Plan', path: '/company-plan', icon: '✦' },
-        { name: 'Applications', path: '/applications', icon: '◷' },
-        { name: 'Aptitude Practice', path: '/aptitude', icon: '◷' },
-        { name: 'Resumes', path: '/resumes', icon: '▤' },
-        { name: 'Study Groups', path: '/groups', icon: '♧' },
-        { name: 'Import Questions', path: '/import', icon: '⇧' },
-        { name: 'Activity History', path: '/activity', icon: '◴' }
+        { name: 'Dashboard', path: '/', icon: House },
+        { name: 'My Questions', path: '/questions', icon: BookOpen },
+        { name: 'Add Question', path: '/questions/new', icon: Plus },
+        { name: 'Revise Today', path: '/revise', icon: RefreshCw },
+        { name: 'Companies', path: '/companies', icon: Building2 },
+        { name: 'Skill Tree', path: '/skill-tree', icon: GitBranch },
+        { name: 'Interview Story Wall', path: '/stories', icon: MessageSquareText },
+        { name: 'AI Mock Interview', path: '/ai-interview', icon: Bot },
+        { name: 'Preparation Plan', path: '/company-plan', icon: ClipboardList },
+        { name: 'Applications', path: '/applications', icon: BriefcaseBusiness },
+        { name: 'Aptitude Practice', path: '/aptitude', icon: Calculator },
+        { name: 'Resumes', path: '/resumes', icon: FileUser },
+        { name: 'Study Groups', path: '/groups', icon: UsersRound },
+        { name: 'Import Questions', path: '/import', icon: Upload },
+        { name: 'Activity History', path: '/activity', icon: History }
     ]
 
     const isActive = (path) => {
@@ -71,6 +91,19 @@ const Navbar = () => {
                         width: 0;
                         height: 0;
                     }
+
+                    .aurora-sidebar-icon {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        flex-shrink: 0;
+                    }
+
+                    .aurora-sidebar-icon svg {
+                        width: 19px;
+                        height: 19px;
+                        stroke-width: 1.9;
+                    }
                 `}
             </style>
 
@@ -82,7 +115,7 @@ const Navbar = () => {
                     aria-label="Toggle navigation menu"
                     aria-expanded={menuOpen}
                 >
-                    {menuOpen ? '✕' : '☰'}
+                    {menuOpen ? <X size={22} /> : <Menu size={22} />}
                 </button>
 
                 <Link to="/" className="aurora-brand">
@@ -137,6 +170,7 @@ const Navbar = () => {
                 >
                     {links.map((link) => {
                         const active = isActive(link.path)
+                        const Icon = link.icon
 
                         return (
                             <Link
@@ -145,7 +179,7 @@ const Navbar = () => {
                                 className={`aurora-sidebar-link ${active ? 'active' : ''}`}
                             >
                                 <span className="aurora-sidebar-icon">
-                                    {link.icon}
+                                    <Icon />
                                 </span>
 
                                 <span>{link.name}</span>
@@ -188,7 +222,7 @@ const Navbar = () => {
                         onClick={handleLogout}
                         className="aurora-sidebar-logout"
                     >
-                        <span>↪</span>
+                        <LogOut size={18} />
                         Logout
                     </button>
                 </div>
