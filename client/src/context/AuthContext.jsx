@@ -25,6 +25,8 @@ export const AuthProvider = ({ children }) => {
         () => Boolean(localStorage.getItem('token'))
     )
 
+    const [isWelcomeTourOpen, setIsWelcomeTourOpen] = useState(false)
+
     // Validate saved token whenever authentication changes.
     useEffect(() => {
         let cancelled = false
@@ -33,6 +35,7 @@ export const AuthProvider = ({ children }) => {
             if (!token) {
                 setUser(null)
                 setIsLoading(false)
+                setIsWelcomeTourOpen(false)
                 return
             }
 
@@ -60,6 +63,7 @@ export const AuthProvider = ({ children }) => {
 
                 setToken(null)
                 setUser(null)
+                setIsWelcomeTourOpen(false)
 
             } finally {
                 if (!cancelled) {
@@ -75,6 +79,13 @@ export const AuthProvider = ({ children }) => {
         }
     }, [token])
 
+    // Automatically show the tour to users who have not completed it.
+    useEffect(() => {
+        if (user && user.tourDone === false) {
+            setIsWelcomeTourOpen(true)
+        }
+    }, [user])
+
     // Handle expired tokens returned by the API.
     useEffect(() => {
         const handleUnauthorized = () => {
@@ -83,6 +94,7 @@ export const AuthProvider = ({ children }) => {
 
             setToken(null)
             setUser(null)
+            setIsWelcomeTourOpen(false)
             setIsLoading(false)
         }
 
@@ -128,12 +140,38 @@ export const AuthProvider = ({ children }) => {
         return response.data
     }
 
+    // Open the tour manually from the navigation menu.
+    const openWelcomeTour = () => {
+        if (user) {
+            setIsWelcomeTourOpen(true)
+        }
+    }
+
+    // Save tour completion in the database.
+    const completeWelcomeTour = async () => {
+        const response = await API.put('/auth/tour-done', {
+            tourDone: true
+        })
+
+        const updatedUser = {
+            ...user,
+            tourDone: true
+        }
+
+        setUser(updatedUser)
+        localStorage.setItem('user', JSON.stringify(updatedUser))
+        setIsWelcomeTourOpen(false)
+
+        return response.data
+    }
+
     const logout = () => {
         localStorage.removeItem('token')
         localStorage.removeItem('user')
 
         setToken(null)
         setUser(null)
+        setIsWelcomeTourOpen(false)
         setIsLoading(false)
     }
 
@@ -145,7 +183,11 @@ export const AuthProvider = ({ children }) => {
                 isLoading,
                 login,
                 register,
-                logout
+                logout,
+                isWelcomeTourOpen,
+                openWelcomeTour,
+                completeWelcomeTour,
+                setIsWelcomeTourOpen
             }}
         >
             {children}

@@ -10,6 +10,8 @@ import QuestionRow from '../components/QuestionRow'
 import RevisitQueue from '../components/RevisitQueue'
 import HintButton from '../components/HintButton'
 import TagFilterBar from '../components/TagFilterBar'
+import StickyNotePanel from '../components/StickyNotePanel'
+import NoteMark from '../components/NoteMark'
 
 const Questions = () => {
 
@@ -21,6 +23,7 @@ const Questions = () => {
     const [editingQuestion, setEditingQuestion] = useState(null)
     const [showWeakRevisit, setShowWeakRevisit] = useState(false)
     const [weakDueCount, setWeakDueCount] = useState(0)
+    const [stickyQuestion, setStickyQuestion] = useState(null)
 
     const [editFormData, setEditFormData] = useState({
         title: '',
@@ -61,7 +64,35 @@ const Questions = () => {
                             ? data.data
                             : []
 
-                setQuestions(questionList)
+                // Load private sticky-note status for each question
+                const questionsWithNoteStatus = await Promise.all(
+                    questionList.map(async (question) => {
+                        try {
+                            const noteResponse = await API.get(
+                                `/questions/${question._id}/sticky`
+                            )
+
+                            return {
+                                ...question,
+                                hasStickyNote: Boolean(
+                                    noteResponse.data.note?.text
+                                )
+                            }
+                        } catch (noteError) {
+                            console.error(
+                                'Unable to load sticky-note status:',
+                                noteError
+                            )
+
+                            return {
+                                ...question,
+                                hasStickyNote: false
+                            }
+                        }
+                    })
+                )
+
+                setQuestions(questionsWithNoteStatus)
 
             } catch (err) {
 
@@ -382,6 +413,10 @@ const Questions = () => {
                 setEditingQuestion(null)
             }
 
+            if (stickyQuestion?._id === question._id) {
+                setStickyQuestion(null)
+            }
+
             toast.success('Question deleted successfully!')
             setRefreshKey((key) => key + 1)
 
@@ -473,6 +508,17 @@ const Questions = () => {
 
     const handleHintApproval = (question, hintData) => {
         toast.success(`Hint ${hintData.hintNumber} approved for review!`)
+    }
+
+    // Update the note mark after saving or clearing a note
+    const handleStickyNoteSaved = (questionId, hasNote) => {
+        setQuestions((previousQuestions) =>
+            previousQuestions.map((question) =>
+                question._id === questionId
+                    ? { ...question, hasStickyNote: hasNote }
+                    : question
+            )
+        )
     }
 
     const inputStyle = {
@@ -993,6 +1039,17 @@ const Questions = () => {
                                     }}
                                 >
 
+                                    <div style={{
+                                        display: 'flex',
+                                        justifyContent: 'flex-end',
+                                        paddingRight: '4px'
+                                    }}>
+                                        <NoteMark
+                                            hasNote={Boolean(question.hasStickyNote)}
+                                            onClick={() => setStickyQuestion(question)}
+                                        />
+                                    </div>
+
                                     <QuestionRow
                                         question={question}
                                         onEdit={handleEdit}
@@ -1040,6 +1097,16 @@ const Questions = () => {
                 )}
 
             </main>
+
+            {stickyQuestion && (
+                <StickyNotePanel
+                    question={stickyQuestion}
+                    onClose={() => setStickyQuestion(null)}
+                    onSaved={(hasNote) =>
+                        handleStickyNoteSaved(stickyQuestion._id, hasNote)
+                    }
+                />
+            )}
 
         </div>
     )

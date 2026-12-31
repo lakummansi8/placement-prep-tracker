@@ -22,14 +22,15 @@ import {
     X,
     Menu,
     BookHeart,
-    Tags
+    Tags,
+    PlayCircle
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const SCROLL_KEY = 'placement-sidebar-scroll'
 
 const Navbar = () => {
-    const { user, logout } = useAuth()
+    const { user, logout, openWelcomeTour } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
 
@@ -58,6 +59,11 @@ const Navbar = () => {
             SCROLL_KEY,
             String(event.currentTarget.scrollTop)
         )
+    }
+
+    const handleReplayTour = () => {
+        openWelcomeTour()
+        setMenuOpen(false)
     }
 
     const handleLogout = () => {
@@ -243,6 +249,17 @@ const Navbar = () => {
                             </span>
                         </div>
                     </div>
+
+                    {user?.tourDone === true && (
+                        <button
+                            onClick={handleReplayTour}
+                            className="aurora-sidebar-logout"
+                            style={{ marginBottom: '6px' }}
+                        >
+                            <PlayCircle size={18} />
+                            Replay Welcome Tour
+                        </button>
+                    )}
 
                     <button
                         onClick={handleLogout}

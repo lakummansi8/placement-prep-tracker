@@ -66,7 +66,8 @@ export const register = async (req, res, next) => {
             user: {
                 _id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                tourDone: user.tourDone
             }
         })
     } catch (error) {
@@ -110,14 +111,12 @@ export const login = async (req, res, next) => {
             })
         }
 
-        // Check whether account is currently locked
         if (user.lockUntil && user.lockUntil > new Date()) {
             return res.status(423).json({
                 message: 'Try again in 15 minutes'
             })
         }
 
-        // Reset expired lock
         if (user.lockUntil && user.lockUntil <= new Date()) {
             user.failedLogins = 0
             user.lockUntil = null
@@ -126,7 +125,6 @@ export const login = async (req, res, next) => {
 
         const isMatch = await user.matchPassword(password)
 
-        // Handle incorrect password
         if (!isMatch) {
             user.failedLogins += 1
 
@@ -141,7 +139,6 @@ export const login = async (req, res, next) => {
             })
         }
 
-        // Reset failed attempts after successful login
         user.failedLogins = 0
         user.lockUntil = null
         await user.save()
@@ -153,7 +150,8 @@ export const login = async (req, res, next) => {
             user: {
                 _id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                tourDone: user.tourDone
             }
         })
     } catch (error) {
@@ -174,6 +172,40 @@ export const getMe = async (req, res, next) => {
 
         res.status(200).json({
             user
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+// Mark Welcome Tour as Completed
+export const updateTourDone = async (req, res, next) => {
+    try {
+        if (
+            !req.body ||
+            Object.keys(req.body).length !== 1 ||
+            req.body.tourDone !== true
+        ) {
+            return res.status(400).json({
+                message: 'Invalid tour completion data'
+            })
+        }
+
+        const user = await User.findByIdAndUpdate(
+            req.user.id,
+            { $set: { tourDone: true } },
+            { new: true, runValidators: true }
+        ).select('-password')
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found'
+            })
+        }
+
+        res.status(200).json({
+            message: 'Welcome tour completed successfully',
+            tourDone: user.tourDone
         })
     } catch (error) {
         next(error)

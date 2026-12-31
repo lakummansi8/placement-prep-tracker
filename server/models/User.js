@@ -37,6 +37,11 @@ const userSchema = new mongoose.Schema(
         lockUntil: {
             type: Date,
             default: null
+        },
+
+        tourDone: {
+            type: Boolean,
+            default: false
         }
     },
     {

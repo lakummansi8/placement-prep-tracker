@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast'
 
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
+import WelcomeTour from './components/WelcomeTour'
 
 import Register from './pages/Register'
 import Login from './pages/Login'
@@ -118,6 +119,8 @@ function App() {
 
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
+
+                <WelcomeTour />
             </BrowserRouter>
         </AuthProvider>
     )

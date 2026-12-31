@@ -1,7 +1,12 @@
 
 import express from 'express'
 import rateLimit from 'express-rate-limit'
-import { register, login, getMe } from '../controllers/authController.js'
+import {
+    register,
+    login,
+    getMe,
+    updateTourDone
+} from '../controllers/authController.js'
 import auth from '../middleware/auth.js'
 
 const router = express.Router()
@@ -24,6 +29,9 @@ router.post('/register', register)
 
 // Login
 router.post('/login', login)
+
+// Mark welcome tour as completed
+router.put('/tour-done', auth, updateTourDone)
 
 // Get Logged-in User
 router.get('/me', auth, getMe)

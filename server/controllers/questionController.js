@@ -1,8 +1,10 @@
+
 import mongoose from 'mongoose'
 import Question from '../models/Question.js'
 import ActivityLog from '../models/ActivityLog.js'
 import TagLink from '../models/TagLink.js'
 import ColourTag from '../models/ColourTag.js'
+import StickyNote from '../models/StickyNote.js'
 
 // Helper function to add days to a date
 const addDays = (date, days) => {
@@ -39,7 +41,6 @@ export const getQuestions = async (req, res, next) => {
             filter.difficulty = req.query.difficulty.toLowerCase()
         }
 
-        // Filter by tag when a tag ID is provided
         if (req.query.tagId) {
             if (!mongoose.Types.ObjectId.isValid(req.query.tagId)) {
                 return res.status(400).json({
@@ -72,7 +73,6 @@ export const getQuestions = async (req, res, next) => {
             solvedOn: -1
         })
 
-        // Load saved tags for these questions
         const questionIds = questions.map(question => question._id)
 
         const tagLinks = await TagLink.find({
@@ -84,7 +84,6 @@ export const getQuestions = async (req, res, next) => {
             match: { userId: req.user.id }
         })
 
-        // Group tags by question ID
         const tagsByQuestion = {}
 
         tagLinks.forEach(link => {
@@ -103,7 +102,6 @@ export const getQuestions = async (req, res, next) => {
             })
         })
 
-        // Return every question with its saved tags
         const questionsWithTags = questions.map(question => {
             const questionObject = question.toObject()
 
@@ -366,8 +364,13 @@ export const deleteQuestion = async (req, res, next) => {
 
         const before = getQuestionData(question)
 
-        // Remove tag assignments belonging to this question
         await TagLink.deleteMany({
+            userId: req.user.id,
+            recordId: question._id
+        })
+
+        // Remove this user's sticky note for the deleted question
+        await StickyNote.deleteOne({
             userId: req.user.id,
             recordId: question._id
         })
@@ -643,6 +646,124 @@ export const updateQuestionRevisit = async (req, res, next) => {
         res.status(200).json({
             message: 'Weak revisit process completed successfully.',
             question
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+// 11. Get the logged-in user's sticky note for a question
+export const getStickyNote = async (req, res, next) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid question ID'
+            })
+        }
+
+        const question = await Question.findOne({
+            _id: req.params.id,
+            userId: req.user.id
+        }).select('_id')
+
+        if (!question) {
+            return res.status(404).json({
+                message: 'Question not found'
+            })
+        }
+
+        const note = await StickyNote.findOne({
+            userId: req.user.id,
+            recordId: question._id
+        }).select('text updatedAt')
+
+        res.status(200).json({
+            note: note || null
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+// 12. Create, update, or clear the logged-in user's sticky note
+export const saveStickyNote = async (req, res, next) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid question ID'
+            })
+        }
+
+        if (
+            !req.body ||
+            typeof req.body !== 'object' ||
+            Array.isArray(req.body) ||
+            Object.keys(req.body).length !== 1 ||
+            typeof req.body.text !== 'string'
+        ) {
+            return res.status(400).json({
+                message: 'Please provide valid note text'
+            })
+        }
+
+        const text = req.body.text.trim()
+
+        if (text.length > 2000) {
+            return res.status(400).json({
+                message: 'Sticky note cannot exceed 2000 characters'
+            })
+        }
+
+        const question = await Question.findOne({
+            _id: req.params.id,
+            userId: req.user.id
+        }).select('_id')
+
+        if (!question) {
+            return res.status(404).json({
+                message: 'Question not found'
+            })
+        }
+
+        // Empty text clears the user's note
+        if (!text) {
+            await StickyNote.deleteOne({
+                userId: req.user.id,
+                recordId: question._id
+            })
+
+            return res.status(200).json({
+                message: 'Sticky note cleared successfully',
+                note: null
+            })
+        }
+
+        const note = await StickyNote.findOneAndUpdate(
+            {
+                userId: req.user.id,
+                recordId: question._id
+            },
+            {
+                $set: {
+                    text,
+                    updatedAt: new Date()
+                },
+                $setOnInsert: {
+                    userId: req.user.id,
+                    recordId: question._id
+                }
+            },
+            {
+                new: true,
+                upsert: true,
+                runValidators: true,
+                setDefaultsOnInsert: true
+            }
+        ).select('text updatedAt')
+
+        res.status(200).json({
+            message: 'Sticky note saved successfully',
+            note
         })
     } catch (error) {
         next(error)
