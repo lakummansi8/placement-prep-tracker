@@ -21,7 +21,8 @@ import {
     LogOut,
     X,
     Menu,
-    BookHeart
+    BookHeart,
+    Tags
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -40,7 +41,6 @@ const Navbar = () => {
         setMenuOpen(false)
     }, [location.pathname])
 
-    // Restore sidebar position whenever Navbar mounts or route changes.
     useLayoutEffect(() => {
         const sidebar = sidebarLinksRef.current
 
@@ -53,7 +53,6 @@ const Navbar = () => {
         }
     }, [location.pathname])
 
-    // Save sidebar position continuously while scrolling.
     const handleSidebarScroll = (event) => {
         sessionStorage.setItem(
             SCROLL_KEY,
@@ -71,6 +70,7 @@ const Navbar = () => {
     const links = [
         { name: 'Dashboard', path: '/', icon: House },
         { name: 'My Questions', path: '/questions', icon: BookOpen },
+        { name: 'Colour Tags', path: '/tags', icon: Tags },
         { name: 'Add Question', path: '/questions/new', icon: Plus },
         { name: 'Revise Today', path: '/revise', icon: RefreshCw },
         { name: 'Speak Aloud', path: '/speak-aloud', icon: Mic },
@@ -137,7 +137,6 @@ const Navbar = () => {
                 `}
             </style>
 
-            {/* Mobile Top Bar */}
             <div className="aurora-mobile-topbar">
                 <button
                     className="aurora-menu-toggle"
@@ -154,7 +153,6 @@ const Navbar = () => {
                 </Link>
             </div>
 
-            {/* Mobile Backdrop */}
             {menuOpen && (
                 <button
                     className="aurora-sidebar-backdrop"
@@ -163,7 +161,6 @@ const Navbar = () => {
                 />
             )}
 
-            {/* Sidebar */}
             <aside
                 className={`aurora-sidebar ${menuOpen ? 'sidebar-open' : ''}`}
                 style={{
@@ -174,7 +171,6 @@ const Navbar = () => {
                     overflow: 'hidden'
                 }}
             >
-                {/* Fixed Top Section */}
                 <div style={{ flexShrink: 0 }}>
                     <Link to="/" className="aurora-brand aurora-sidebar-brand">
                         <span className="brand-mark">P</span>
@@ -186,7 +182,6 @@ const Navbar = () => {
                     </div>
                 </div>
 
-                {/* Scrollable Navigation Links */}
                 <nav
                     ref={sidebarLinksRef}
                     className="aurora-sidebar-links"
@@ -226,7 +221,6 @@ const Navbar = () => {
                     })}
                 </nav>
 
-                {/* Fixed Bottom Profile and Logout */}
                 <div
                     className="aurora-sidebar-bottom"
                     style={{

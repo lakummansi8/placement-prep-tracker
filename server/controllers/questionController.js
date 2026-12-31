@@ -1,7 +1,8 @@
-
 import mongoose from 'mongoose'
 import Question from '../models/Question.js'
 import ActivityLog from '../models/ActivityLog.js'
+import TagLink from '../models/TagLink.js'
+import ColourTag from '../models/ColourTag.js'
 
 // Helper function to add days to a date
 const addDays = (date, days) => {
@@ -20,7 +21,7 @@ const getQuestionData = (question) => ({
     notes: question.notes
 })
 
-// 1. Get all questions
+// 1. Get all questions with their assigned colour tags
 export const getQuestions = async (req, res, next) => {
     try {
         const filter = {
@@ -38,9 +39,83 @@ export const getQuestions = async (req, res, next) => {
             filter.difficulty = req.query.difficulty.toLowerCase()
         }
 
-        const questions = await Question.find(filter).sort({ solvedOn: -1 })
+        // Filter by tag when a tag ID is provided
+        if (req.query.tagId) {
+            if (!mongoose.Types.ObjectId.isValid(req.query.tagId)) {
+                return res.status(400).json({
+                    message: 'Invalid tag ID'
+                })
+            }
 
-        res.status(200).json({ questions })
+            const tag = await ColourTag.findOne({
+                _id: req.query.tagId,
+                userId: req.user.id
+            })
+
+            if (!tag) {
+                return res.status(404).json({
+                    message: 'Tag not found'
+                })
+            }
+
+            const matchingLinks = await TagLink.find({
+                userId: req.user.id,
+                tagId: tag._id
+            }).select('recordId')
+
+            filter._id = {
+                $in: matchingLinks.map(link => link.recordId)
+            }
+        }
+
+        const questions = await Question.find(filter).sort({
+            solvedOn: -1
+        })
+
+        // Load saved tags for these questions
+        const questionIds = questions.map(question => question._id)
+
+        const tagLinks = await TagLink.find({
+            userId: req.user.id,
+            recordId: { $in: questionIds }
+        }).populate({
+            path: 'tagId',
+            model: ColourTag,
+            match: { userId: req.user.id }
+        })
+
+        // Group tags by question ID
+        const tagsByQuestion = {}
+
+        tagLinks.forEach(link => {
+            if (!link.tagId) return
+
+            const questionId = link.recordId.toString()
+
+            if (!tagsByQuestion[questionId]) {
+                tagsByQuestion[questionId] = []
+            }
+
+            tagsByQuestion[questionId].push({
+                _id: link.tagId._id,
+                name: link.tagId.name,
+                colour: link.tagId.colour
+            })
+        })
+
+        // Return every question with its saved tags
+        const questionsWithTags = questions.map(question => {
+            const questionObject = question.toObject()
+
+            return {
+                ...questionObject,
+                tags: tagsByQuestion[question._id.toString()] || []
+            }
+        })
+
+        res.status(200).json({
+            questions: questionsWithTags
+        })
     } catch (error) {
         next(error)
     }
@@ -290,6 +365,12 @@ export const deleteQuestion = async (req, res, next) => {
         }
 
         const before = getQuestionData(question)
+
+        // Remove tag assignments belonging to this question
+        await TagLink.deleteMany({
+            userId: req.user.id,
+            recordId: question._id
+        })
 
         await question.deleteOne()
 

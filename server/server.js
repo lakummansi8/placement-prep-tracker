@@ -20,6 +20,7 @@ import skillTreeRoutes from './routes/skillTreeRoutes.js'
 import storyRoutes from './routes/storyRoutes.js'
 import speakPracticeRoutes from './routes/speakPracticeRoutes.js'
 import starStoryRoutes from './routes/starStoryRoutes.js'
+import tagRoutes from './routes/tagRoutes.js'
 
 import errorHandler from './middleware/errorHandler.js'
 
@@ -54,6 +55,9 @@ app.use('/api', speakPracticeRoutes)
 
 // My Best Stories (STAR)
 app.use('/api/star-stories', starStoryRoutes)
+
+// Colour Tags
+app.use('/api', tagRoutes)
 
 app.use(errorHandler)
 

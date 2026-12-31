@@ -9,6 +9,7 @@ import FilterBar from '../components/FilterBar'
 import QuestionRow from '../components/QuestionRow'
 import RevisitQueue from '../components/RevisitQueue'
 import HintButton from '../components/HintButton'
+import TagFilterBar from '../components/TagFilterBar'
 
 const Questions = () => {
 
@@ -34,6 +35,12 @@ const Questions = () => {
     const [editError, setEditError] = useState('')
     const [refreshKey, setRefreshKey] = useState(0)
     const [weakLoadingId, setWeakLoadingId] = useState(null)
+
+    // Colour Tags state
+    const [tags, setTags] = useState([])
+    const [tagsLoading, setTagsLoading] = useState(true)
+    const [selectedTagId, setSelectedTagId] = useState('')
+    const [savingTagsId, setSavingTagsId] = useState(null)
 
     useEffect(() => {
 
@@ -69,6 +76,41 @@ const Questions = () => {
         }
 
         fetchQuestions()
+
+    }, [refreshKey])
+
+    // Load available colour tags
+    useEffect(() => {
+
+        const fetchTags = async () => {
+
+            try {
+                setTagsLoading(true)
+
+                const response = await API.get('/tags')
+                const data = response.data
+
+                const tagList = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data.tags)
+                        ? data.tags
+                        : []
+
+                setTags(tagList)
+
+            } catch (err) {
+
+                toast.error(
+                    err.response?.data?.message ||
+                    'Unable to load tags.'
+                )
+
+            } finally {
+                setTagsLoading(false)
+            }
+        }
+
+        fetchTags()
 
     }, [refreshKey])
 
@@ -115,12 +157,70 @@ const Questions = () => {
             ? question.difficulty?.toLowerCase() === selectedDifficulty
             : true
 
-        return topicMatch && difficultyMatch
+        const tagMatch = selectedTagId
+            ? (question.tags || []).some(tag =>
+                String(tag._id) === String(selectedTagId)
+            )
+            : true
+
+        return topicMatch && difficultyMatch && tagMatch
     })
 
     const clearFilters = () => {
         setSelectedTopic('')
         setSelectedDifficulty('')
+        setSelectedTagId('')
+    }
+
+    // Save colour tags assigned to a question
+    const handleSaveQuestionTags = async (question, tagIds) => {
+
+        try {
+            setSavingTagsId(question._id)
+
+            const response = await API.put(
+                `/questions/${question._id}/tags`,
+                { tagIds }
+            )
+
+            const assignedTags =
+                response.data.tags ||
+                response.data.question?.tags ||
+                []
+
+            setQuestions((previousQuestions) =>
+                previousQuestions.map((item) =>
+                    item._id === question._id
+                        ? { ...item, tags: assignedTags }
+                        : item
+                )
+            )
+
+            toast.success(
+                response.data.message ||
+                'Question tags updated successfully!'
+            )
+
+            // Refresh tag counts
+            const tagsResponse = await API.get('/tags')
+            const tagsData = tagsResponse.data
+
+            setTags(
+                Array.isArray(tagsData)
+                    ? tagsData
+                    : tagsData.tags || []
+            )
+
+        } catch (err) {
+
+            toast.error(
+                err.response?.data?.message ||
+                'Unable to save question tags.'
+            )
+
+        } finally {
+            setSavingTagsId(null)
+        }
     }
 
     const handleMarkWeak = async (question) => {
@@ -447,7 +547,7 @@ const Questions = () => {
 
                 </div>
 
-                {/* Visible collapsible Weak Question Revisit */}
+                {/* Weak Question Revisit */}
 
                 <div style={{
                     marginBottom: '24px',
@@ -605,6 +705,14 @@ const Questions = () => {
                     onClear={clearFilters}
                 />
 
+                {/* Colour Tag Filter */}
+                <TagFilterBar
+                    tags={tags}
+                    selectedTagId={selectedTagId}
+                    onSelect={setSelectedTagId}
+                    loading={tagsLoading}
+                />
+
                 <div style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -756,7 +864,7 @@ const Questions = () => {
                                                         background: '#30283F',
                                                         color: '#F1ECF8'
                                                     }}>
-                                                        Select Difficulty
+                                                        Select difficulty
                                                     </option>
 
                                                     <option value="easy" style={{
@@ -791,37 +899,26 @@ const Questions = () => {
                                                     name="problemDescription"
                                                     value={editFormData.problemDescription}
                                                     onChange={handleEditChange}
-                                                    placeholder="Paste the complete coding problem statement here..."
-                                                    maxLength={10000}
-                                                    rows={7}
+                                                    rows="5"
+                                                    maxLength="10000"
                                                     style={{
                                                         ...inputStyle,
                                                         resize: 'vertical',
                                                         lineHeight: '1.6'
                                                     }}
                                                 />
-
-                                                <p style={{
-                                                    color: '#AFA4BE',
-                                                    fontSize: '12px',
-                                                    margin: '5px 0 0',
-                                                    textAlign: 'right'
-                                                }}>
-                                                    {editFormData.problemDescription.length}/10000 characters
-                                                </p>
                                             </div>
 
                                             <div>
                                                 <label style={labelStyle}>
-                                                    Your Notes
+                                                    Notes
                                                 </label>
 
                                                 <textarea
                                                     name="notes"
                                                     value={editFormData.notes}
                                                     onChange={handleEditChange}
-                                                    placeholder="Add your approach or notes..."
-                                                    rows={3}
+                                                    rows="3"
                                                     style={{
                                                         ...inputStyle,
                                                         resize: 'vertical'
@@ -831,7 +928,7 @@ const Questions = () => {
 
                                             {editError && (
                                                 <p style={{
-                                                    color: '#FF9B9B',
+                                                    color: '#F28B9D',
                                                     fontSize: '13px',
                                                     margin: 0
                                                 }}>
@@ -841,8 +938,8 @@ const Questions = () => {
 
                                             <div style={{
                                                 display: 'flex',
-                                                gap: '10px',
-                                                flexWrap: 'wrap'
+                                                flexWrap: 'wrap',
+                                                gap: '10px'
                                             }}>
 
                                                 <button
@@ -853,9 +950,10 @@ const Questions = () => {
                                                         background: '#B8A0E8',
                                                         color: '#211B32',
                                                         border: 'none',
-                                                        borderRadius: '8px',
+                                                        borderRadius: '9px',
                                                         fontWeight: '700',
-                                                        cursor: editLoading ? 'not-allowed' : 'pointer'
+                                                        cursor: 'pointer',
+                                                        opacity: editLoading ? 0.6 : 1
                                                     }}
                                                 >
                                                     {editLoading ? 'Saving...' : 'Save Changes'}
@@ -864,13 +962,12 @@ const Questions = () => {
                                                 <button
                                                     type="button"
                                                     onClick={handleCancelEdit}
-                                                    disabled={editLoading}
                                                     style={{
                                                         padding: '11px 20px',
-                                                        background: 'rgba(255,255,255,0.08)',
+                                                        background: 'rgba(255,255,255,0.06)',
                                                         color: '#F1ECF8',
                                                         border: '1px solid rgba(184,160,232,0.25)',
-                                                        borderRadius: '8px',
+                                                        borderRadius: '9px',
                                                         cursor: 'pointer'
                                                     }}
                                                 >
@@ -902,6 +999,9 @@ const Questions = () => {
                                         onDelete={handleDelete}
                                         onMarkWeak={handleMarkWeak}
                                         weakLoading={weakLoadingId === question._id}
+                                        tags={tags}
+                                        onSaveTags={handleSaveQuestionTags}
+                                        savingTags={savingTagsId === question._id}
                                     />
 
                                     <div style={{
