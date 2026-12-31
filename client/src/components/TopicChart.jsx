@@ -11,7 +11,7 @@ const TopicChart = ({ topics = [] }) => {
     )
 
     return (
-        <div className="aurora-panel">
+        <div className="aurora-panel dashboard-scroll-panel">
 
             <div className="panel-heading">
                 <div>
@@ -21,11 +21,7 @@ const TopicChart = ({ topics = [] }) => {
 
                     <h3>Topic Strength</h3>
 
-                    <p style={{
-                        color: '#AFA4BE',
-                        fontSize: '12px',
-                        marginTop: '6px'
-                    }}>
+                    <p className="topic-subtitle">
                         Weakest topics appear first
                     </p>
                 </div>
@@ -45,7 +41,7 @@ const TopicChart = ({ topics = [] }) => {
 
             ) : (
 
-                <div className="topic-list">
+                <div className="topic-list dashboard-scroll-area">
 
                     {sortedTopics.map((topic, index) => {
 

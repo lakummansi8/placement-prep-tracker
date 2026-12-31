@@ -216,9 +216,15 @@ const Dashboard = () => {
                     </div>
                 </section>
 
+                {/* Equal-height dashboard panels */}
                 <section className="dashboard-grid">
-                    <DueList questions={dueQuestions} />
-                    <TopicChart topics={topics} />
+                    <div className="dashboard-panel">
+                        <DueList questions={dueQuestions} />
+                    </div>
+
+                    <div className="dashboard-panel">
+                        <TopicChart topics={topics} />
+                    </div>
                 </section>
 
                 <section className="dashboard-bottom">

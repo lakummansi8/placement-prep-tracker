@@ -1,7 +1,9 @@
-
 import { useEffect, useState } from 'react'
 import { Save, X, BookOpen } from 'lucide-react'
+import API from '../api/axios'
 import HrQuestionList from './HrQuestionList'
+import ContinueDraftBanner from './ContinueDraftBanner'
+import DraftSavedLabel from './DraftSavedLabel'
 
 const emptyForm = {
     title: '',
@@ -22,6 +24,50 @@ const StarForm = ({
     const [formData, setFormData] = useState(emptyForm)
     const [formError, setFormError] = useState('')
 
+    // Auto-save draft states
+    const [savedDraft, setSavedDraft] = useState(null)
+    const [showDraftBanner, setShowDraftBanner] = useState(false)
+    const [draftChecked, setDraftChecked] = useState(false)
+    const [draftStatus, setDraftStatus] = useState('')
+
+    const isEditing = Boolean(initialData)
+
+    // Load existing STAR story draft
+    useEffect(() => {
+        let cancelled = false
+
+        const loadDraft = async () => {
+            if (isEditing) {
+                setDraftChecked(true)
+                return
+            }
+
+            try {
+                const response = await API.get('/drafts/star-story')
+
+                if (cancelled) return
+
+                if (response.data?.draft?.data) {
+                    setSavedDraft(response.data.draft.data)
+                    setShowDraftBanner(true)
+                }
+            } catch (error) {
+                console.error('Unable to load STAR story draft:', error)
+            } finally {
+                if (!cancelled) {
+                    setDraftChecked(true)
+                }
+            }
+        }
+
+        loadDraft()
+
+        return () => {
+            cancelled = true
+        }
+    }, [isEditing])
+
+    // Load existing story when editing
     useEffect(() => {
         setFormData(initialData ? {
             title: initialData.title || '',
@@ -36,6 +82,81 @@ const StarForm = ({
 
         setFormError('')
     }, [initialData])
+
+    // Check whether the form contains meaningful data
+    const hasFormContent = () => {
+        return (
+            formData.title.trim() ||
+            formData.situation.trim() ||
+            formData.task.trim() ||
+            formData.action.trim() ||
+            formData.result.trim() ||
+            formData.questions.length > 0
+        )
+    }
+
+    // Automatically save draft after 1 second
+    useEffect(() => {
+        if (
+            isEditing ||
+            !draftChecked ||
+            showDraftBanner ||
+            !hasFormContent()
+        ) {
+            return
+        }
+
+        setDraftStatus('saving')
+
+        const timer = setTimeout(async () => {
+            try {
+                await API.put('/drafts/star-story', {
+                    data: formData
+                })
+
+                setDraftStatus('saved')
+            } catch (error) {
+                console.error('Unable to save STAR story draft:', error)
+                setDraftStatus('error')
+            }
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    }, [formData, draftChecked, showDraftBanner, isEditing])
+
+    // Continue previously saved draft
+    const handleContinueDraft = () => {
+        if (!savedDraft) return
+
+        setFormData({
+            title: savedDraft.title || '',
+            situation: savedDraft.situation || '',
+            task: savedDraft.task || '',
+            action: savedDraft.action || '',
+            result: savedDraft.result || '',
+            questions: Array.isArray(savedDraft.questions)
+                ? [...savedDraft.questions]
+                : []
+        })
+
+        setShowDraftBanner(false)
+        setSavedDraft(null)
+        setDraftStatus('saved')
+    }
+
+    // Discard previously saved draft
+    const handleDiscardDraft = async () => {
+        try {
+            await API.delete('/drafts/star-story')
+
+            setSavedDraft(null)
+            setShowDraftBanner(false)
+            setDraftStatus('')
+        } catch (error) {
+            console.error('Unable to discard STAR story draft:', error)
+            setFormError('Unable to discard the saved draft. Please try again.')
+        }
+    }
 
     const handleChange = (event) => {
         const { name, value } = event.target
@@ -88,6 +209,18 @@ const StarForm = ({
                 result: formData.result.trim(),
                 questions: [...new Set(formData.questions)]
             })
+
+            // Delete draft only after successful story save
+            if (!isEditing) {
+                try {
+                    await API.delete('/drafts/star-story')
+                } catch (draftError) {
+                    console.error(
+                        'Story saved, but draft could not be deleted:',
+                        draftError
+                    )
+                }
+            }
         } catch (error) {
             setFormError(
                 error.response?.data?.message ||
@@ -268,6 +401,12 @@ const StarForm = ({
                         }}>
                             Turn your real experiences into strong interview stories.
                         </p>
+
+                        {!isEditing && (
+                            <div style={{ marginTop: '7px' }}>
+                                <DraftSavedLabel status={draftStatus} />
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -304,6 +443,14 @@ const StarForm = ({
                     gap: '23px'
                 }}
             >
+                {/* Continue or discard saved draft */}
+                {!isEditing && showDraftBanner && (
+                    <ContinueDraftBanner
+                        onContinue={handleContinueDraft}
+                        onDiscard={handleDiscardDraft}
+                    />
+                )}
+
                 {/* Story title */}
                 <div>
                     <label style={labelStyle}>Story Title *</label>
@@ -378,7 +525,7 @@ const StarForm = ({
                     </div>
                 </div>
 
-                {/* STAR fields - full width on desktop and mobile */}
+                {/* STAR fields */}
                 <div style={{
                     display: 'grid',
                     gridTemplateColumns: 'minmax(0, 1fr)',

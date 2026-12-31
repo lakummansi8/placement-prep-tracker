@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import TagChip from './TagChip'
+import NoteMark from './NoteMark'
+import SelectBox from './SelectBox'
 
 const QuestionRow = ({
     question,
@@ -10,15 +12,19 @@ const QuestionRow = ({
     weakLoading,
     tags = [],
     onSaveTags,
-    savingTags = false
+    savingTags = false,
+    selected = false,
+    onSelect,
+    onOpenNote,
+    bulkDeleting = false
 }) => {
     const [selectedTagIds, setSelectedTagIds] = useState(
-        (question.tags || []).map(tag => tag._id)
+        (question.tags || []).map(tag => String(tag._id))
     )
 
     useEffect(() => {
         setSelectedTagIds(
-            (question.tags || []).map(tag => tag._id)
+            (question.tags || []).map(tag => String(tag._id))
         )
     }, [question.tags])
 
@@ -38,7 +44,8 @@ const QuestionRow = ({
     }
 
     const difficulty = question.difficulty?.toLowerCase() || 'easy'
-    const difficultyStyle = difficultyColors[difficulty] || difficultyColors.easy
+    const difficultyStyle =
+        difficultyColors[difficulty] || difficultyColors.easy
 
     const formattedDate = question.solvedOn
         ? new Date(question.solvedOn).toLocaleDateString('en-IN', {
@@ -57,14 +64,15 @@ const QuestionRow = ({
         borderRadius: '9px',
         fontSize: '13px',
         fontWeight: '600',
-        cursor: 'pointer'
+        cursor: 'pointer',
+        whiteSpace: 'nowrap'
     }
 
     const handleTagChange = (tagId) => {
         setSelectedTagIds(previous =>
-            previous.includes(tagId)
-                ? previous.filter(id => id !== tagId)
-                : [...previous, tagId]
+            previous.includes(String(tagId))
+                ? previous.filter(id => id !== String(tagId))
+                : [...previous, String(tagId)]
         )
     }
 
@@ -76,32 +84,78 @@ const QuestionRow = ({
 
     return (
         <div style={{
+            width: '100%',
+            minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
-            gap: '16px',
+            gap: '17px',
             padding: '20px',
-            background: 'rgba(48,40,63,0.75)',
-            border: '1px solid rgba(184,160,232,0.15)',
-            borderRadius: '14px',
-            transition: 'border-color 0.2s ease'
+            boxSizing: 'border-box',
+            background: 'linear-gradient(145deg, rgba(48,40,63,0.92), rgba(39,32,53,0.96))',
+            border: selected
+                ? '1px solid rgba(184,160,232,0.75)'
+                : '1px solid rgba(184,160,232,0.20)',
+            borderRadius: '16px',
+            boxShadow: selected
+                ? '0 0 18px rgba(184,160,232,0.10)'
+                : '0 5px 18px rgba(0,0,0,0.10)',
+            transition: 'border-color 0.2s ease, box-shadow 0.2s ease'
         }}>
 
+            {/* Top row: selection and private note */}
+            <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+                paddingBottom: '13px',
+                borderBottom: '1px solid rgba(184,160,232,0.12)'
+            }}>
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    minWidth: 0
+                }}>
+                    <SelectBox
+                        checked={selected}
+                        onChange={onSelect}
+                        disabled={bulkDeleting}
+                        label={`Select ${question.title}`}
+                    />
+
+                    <span style={{
+                        color: '#AFA4BE',
+                        fontSize: '12px',
+                        fontWeight: '600'
+                    }}>
+                        Select question
+                    </span>
+                </div>
+
+                <NoteMark
+                    hasNote={Boolean(question.hasStickyNote)}
+                    onClick={onOpenNote}
+                />
+            </div>
+
+            {/* Question title and actions */}
             <div style={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 justifyContent: 'space-between',
-                alignItems: 'center',
+                alignItems: 'flex-start',
                 gap: '16px'
             }}>
-
                 <div style={{
-                    flex: '1 1 200px',
+                    flex: '1 1 220px',
                     minWidth: 0
                 }}>
                     <h3 style={{
                         color: '#F1ECF8',
-                        fontSize: '16px',
-                        fontWeight: '600',
+                        fontSize: '18px',
+                        fontWeight: '700',
+                        lineHeight: '1.45',
                         margin: '0 0 10px',
                         overflowWrap: 'anywhere'
                     }}>
@@ -129,15 +183,15 @@ const QuestionRow = ({
                     display: 'flex',
                     alignItems: 'center',
                     flexWrap: 'wrap',
-                    gap: '10px'
+                    gap: '9px'
                 }}>
                     <span style={{
                         color: difficultyStyle.color,
                         background: difficultyStyle.background,
-                        padding: '7px 13px',
+                        padding: '8px 13px',
                         borderRadius: '20px',
                         fontSize: '12px',
-                        fontWeight: '600',
+                        fontWeight: '700',
                         textTransform: 'capitalize'
                     }}>
                         {difficulty}
@@ -151,9 +205,9 @@ const QuestionRow = ({
                             style={{
                                 textDecoration: 'none',
                                 color: '#B8A0E8',
-                                fontSize: '14px',
+                                fontSize: '13px',
                                 fontWeight: '600',
-                                padding: '9px 14px',
+                                padding: '9px 13px',
                                 border: '1px solid rgba(184,160,232,0.3)',
                                 borderRadius: '9px',
                                 whiteSpace: 'nowrap'
@@ -191,16 +245,18 @@ const QuestionRow = ({
                 </div>
             </div>
 
+            {/* Problem Description */}
             {question.problemDescription?.trim() && (
                 <div style={{
-                    padding: '15px',
+                    padding: '16px',
                     background: 'rgba(184,160,232,0.07)',
                     border: '1px solid rgba(184,160,232,0.18)',
-                    borderRadius: '10px'
+                    borderRadius: '11px'
                 }}>
                     <h4 style={{
                         color: '#B8A0E8',
                         fontSize: '14px',
+                        fontWeight: '700',
                         margin: '0 0 10px'
                     }}>
                         Problem Description
@@ -221,15 +277,16 @@ const QuestionRow = ({
 
             {/* Colour Tags */}
             <div style={{
-                padding: '15px',
+                padding: '16px',
                 background: 'rgba(184,160,232,0.06)',
                 border: '1px solid rgba(184,160,232,0.16)',
-                borderRadius: '10px'
+                borderRadius: '11px'
             }}>
                 <h4 style={{
                     color: '#B8A0E8',
                     fontSize: '14px',
-                    margin: '0 0 12px'
+                    fontWeight: '700',
+                    margin: '0 0 13px'
                 }}>
                     Colour Tags
                 </h4>
@@ -239,10 +296,13 @@ const QuestionRow = ({
                         display: 'flex',
                         flexWrap: 'wrap',
                         gap: '8px',
-                        marginBottom: '12px'
+                        marginBottom: '13px'
                     }}>
                         {question.tags.map(tag => (
-                            <TagChip key={tag._id} tag={tag} />
+                            <TagChip
+                                key={tag._id}
+                                tag={tag}
+                            />
                         ))}
                     </div>
                 )}
@@ -260,15 +320,15 @@ const QuestionRow = ({
                         <div style={{
                             display: 'flex',
                             flexWrap: 'wrap',
-                            gap: '12px'
+                            gap: '12px 18px'
                         }}>
                             {tags.map(tag => (
                                 <label
                                     key={tag._id}
                                     style={{
-                                        display: 'flex',
+                                        display: 'inline-flex',
                                         alignItems: 'center',
-                                        gap: '7px',
+                                        gap: '8px',
                                         color: '#E0D8EB',
                                         fontSize: '13px',
                                         cursor: 'pointer'
@@ -276,15 +336,25 @@ const QuestionRow = ({
                                 >
                                     <input
                                         type="checkbox"
-                                        checked={selectedTagIds.includes(tag._id)}
+                                        checked={selectedTagIds.includes(String(tag._id))}
                                         onChange={() => handleTagChange(tag._id)}
+                                        disabled={savingTags}
+                                        style={{
+                                            accentColor: '#B8A0E8',
+                                            width: '15px',
+                                            height: '15px',
+                                            cursor: 'pointer'
+                                        }}
                                     />
+
                                     <span style={{
                                         width: '10px',
                                         height: '10px',
+                                        minWidth: '10px',
                                         borderRadius: '50%',
                                         background: tag.colour
                                     }} />
+
                                     {tag.name}
                                 </label>
                             ))}
@@ -296,11 +366,12 @@ const QuestionRow = ({
                             disabled={savingTags}
                             style={{
                                 ...actionButtonStyle,
-                                marginTop: '14px',
+                                marginTop: '16px',
                                 background: 'rgba(168,216,203,0.12)',
                                 color: '#A8D8CB',
                                 border: '1px solid rgba(168,216,203,0.3)',
-                                opacity: savingTags ? 0.6 : 1
+                                opacity: savingTags ? 0.6 : 1,
+                                cursor: savingTags ? 'not-allowed' : 'pointer'
                             }}
                         >
                             {savingTags ? 'Saving...' : 'Save Tags'}
@@ -309,9 +380,10 @@ const QuestionRow = ({
                 )}
             </div>
 
+            {/* Mark as Weak */}
             <div style={{
                 borderTop: '1px solid rgba(184,160,232,0.12)',
-                paddingTop: '14px',
+                paddingTop: '15px',
                 display: 'flex',
                 justifyContent: 'flex-start'
             }}>
@@ -324,7 +396,9 @@ const QuestionRow = ({
                         background: isMarkedWeak
                             ? 'rgba(168,216,203,0.10)'
                             : 'rgba(213,165,203,0.12)',
-                        color: isMarkedWeak ? '#A8D8CB' : '#D5A5CB',
+                        color: isMarkedWeak
+                            ? '#A8D8CB'
+                            : '#D5A5CB',
                         border: isMarkedWeak
                             ? '1px solid rgba(168,216,203,0.25)'
                             : '1px solid rgba(213,165,203,0.3)',
@@ -341,7 +415,6 @@ const QuestionRow = ({
                             : 'Mark as Weak'}
                 </button>
             </div>
-
         </div>
     )
 }

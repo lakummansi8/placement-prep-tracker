@@ -11,10 +11,10 @@ import RevisitQueue from '../components/RevisitQueue'
 import HintButton from '../components/HintButton'
 import TagFilterBar from '../components/TagFilterBar'
 import StickyNotePanel from '../components/StickyNotePanel'
-import NoteMark from '../components/NoteMark'
+import SelectBox from '../components/SelectBox'
+import BulkActionBar from '../components/BulkActionBar'
 
 const Questions = () => {
-
     const [questions, setQuestions] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -24,6 +24,10 @@ const Questions = () => {
     const [showWeakRevisit, setShowWeakRevisit] = useState(false)
     const [weakDueCount, setWeakDueCount] = useState(0)
     const [stickyQuestion, setStickyQuestion] = useState(null)
+
+    const [selectedQuestionIds, setSelectedQuestionIds] = useState([])
+    const [bulkDeleting, setBulkDeleting] = useState(false)
+    const [bulkError, setBulkError] = useState('')
 
     const [editFormData, setEditFormData] = useState({
         title: '',
@@ -39,16 +43,13 @@ const Questions = () => {
     const [refreshKey, setRefreshKey] = useState(0)
     const [weakLoadingId, setWeakLoadingId] = useState(null)
 
-    // Colour Tags state
     const [tags, setTags] = useState([])
     const [tagsLoading, setTagsLoading] = useState(true)
     const [selectedTagId, setSelectedTagId] = useState('')
     const [savingTagsId, setSavingTagsId] = useState(null)
 
     useEffect(() => {
-
         const fetchQuestions = async () => {
-
             try {
                 setLoading(true)
                 setError('')
@@ -64,7 +65,6 @@ const Questions = () => {
                             ? data.data
                             : []
 
-                // Load private sticky-note status for each question
                 const questionsWithNoteStatus = await Promise.all(
                     questionList.map(async (question) => {
                         try {
@@ -93,28 +93,21 @@ const Questions = () => {
                 )
 
                 setQuestions(questionsWithNoteStatus)
-
             } catch (err) {
-
                 setError(
                     err.response?.data?.message ||
                     'Unable to load questions. Please try again.'
                 )
-
             } finally {
                 setLoading(false)
             }
         }
 
         fetchQuestions()
-
     }, [refreshKey])
 
-    // Load available colour tags
     useEffect(() => {
-
         const fetchTags = async () => {
-
             try {
                 setTagsLoading(true)
 
@@ -128,27 +121,21 @@ const Questions = () => {
                         : []
 
                 setTags(tagList)
-
             } catch (err) {
-
                 toast.error(
                     err.response?.data?.message ||
                     'Unable to load tags.'
                 )
-
             } finally {
                 setTagsLoading(false)
             }
         }
 
         fetchTags()
-
     }, [refreshKey])
 
     useEffect(() => {
-
         const fetchWeakCount = async () => {
-
             try {
                 const response = await API.get('/questions/revisit')
                 const data = response.data
@@ -160,14 +147,15 @@ const Questions = () => {
                         : []
 
                 setWeakDueCount(questionList.length)
-
             } catch (err) {
-                console.error('Unable to load weak question count:', err)
+                console.error(
+                    'Unable to load weak question count:',
+                    err
+                )
             }
         }
 
         fetchWeakCount()
-
     }, [refreshKey, showWeakRevisit])
 
     const topics = [
@@ -179,7 +167,6 @@ const Questions = () => {
     ]
 
     const filteredQuestions = questions.filter((question) => {
-
         const topicMatch = selectedTopic
             ? question.topic === selectedTopic
             : true
@@ -189,13 +176,29 @@ const Questions = () => {
             : true
 
         const tagMatch = selectedTagId
-            ? (question.tags || []).some(tag =>
-                String(tag._id) === String(selectedTagId)
+            ? (question.tags || []).some(
+                tag => String(tag._id) === String(selectedTagId)
             )
             : true
 
         return topicMatch && difficultyMatch && tagMatch
     })
+
+    const visibleQuestionIds = filteredQuestions.map(
+        question => question._id
+    )
+
+    const selectedVisibleCount = visibleQuestionIds.filter(
+        id => selectedQuestionIds.includes(id)
+    ).length
+
+    const allVisibleSelected =
+        visibleQuestionIds.length > 0 &&
+        selectedVisibleCount === visibleQuestionIds.length
+
+    const someVisibleSelected =
+        selectedVisibleCount > 0 &&
+        selectedVisibleCount < visibleQuestionIds.length
 
     const clearFilters = () => {
         setSelectedTopic('')
@@ -203,9 +206,7 @@ const Questions = () => {
         setSelectedTagId('')
     }
 
-    // Save colour tags assigned to a question
     const handleSaveQuestionTags = async (question, tagIds) => {
-
         try {
             setSavingTagsId(question._id)
 
@@ -219,8 +220,8 @@ const Questions = () => {
                 response.data.question?.tags ||
                 []
 
-            setQuestions((previousQuestions) =>
-                previousQuestions.map((item) =>
+            setQuestions(previousQuestions =>
+                previousQuestions.map(item =>
                     item._id === question._id
                         ? { ...item, tags: assignedTags }
                         : item
@@ -232,7 +233,6 @@ const Questions = () => {
                 'Question tags updated successfully!'
             )
 
-            // Refresh tag counts
             const tagsResponse = await API.get('/tags')
             const tagsData = tagsResponse.data
 
@@ -241,35 +241,207 @@ const Questions = () => {
                     ? tagsData
                     : tagsData.tags || []
             )
-
         } catch (err) {
-
             toast.error(
                 err.response?.data?.message ||
                 'Unable to save question tags.'
             )
-
         } finally {
             setSavingTagsId(null)
         }
     }
 
-    const handleMarkWeak = async (question) => {
+    const handleSelectQuestion = (questionId, checked) => {
+        setBulkError('')
 
+        setSelectedQuestionIds(previousIds => {
+            if (checked) {
+                return previousIds.includes(questionId)
+                    ? previousIds
+                    : [...previousIds, questionId]
+            }
+
+            return previousIds.filter(id => id !== questionId)
+        })
+    }
+
+    const handleSelectAll = (checked) => {
+        setBulkError('')
+
+        if (checked) {
+            setSelectedQuestionIds(previousIds => [
+                ...new Set([
+                    ...previousIds,
+                    ...visibleQuestionIds
+                ])
+            ])
+        } else {
+            setSelectedQuestionIds(previousIds =>
+                previousIds.filter(
+                    id => !visibleQuestionIds.includes(id)
+                )
+            )
+        }
+    }
+
+    const handleClearSelection = () => {
+        setSelectedQuestionIds([])
+        setBulkError('')
+    }
+
+    const confirmBulkDelete = async (toastId) => {
+        toast.dismiss(toastId)
+
+        if (selectedQuestionIds.length === 0) return
+
+        try {
+            setBulkDeleting(true)
+            setBulkError('')
+
+            const idsToDelete = [...selectedQuestionIds]
+
+            const response = await API.post(
+                '/questions/bulk-delete',
+                {
+                    questionIds: idsToDelete
+                }
+            )
+
+            const deletedIds = new Set(idsToDelete)
+
+            setQuestions(previousQuestions =>
+                previousQuestions.filter(
+                    question => !deletedIds.has(question._id)
+                )
+            )
+
+            if (
+                editingQuestion &&
+                deletedIds.has(editingQuestion._id)
+            ) {
+                setEditingQuestion(null)
+            }
+
+            if (
+                stickyQuestion &&
+                deletedIds.has(stickyQuestion._id)
+            ) {
+                setStickyQuestion(null)
+            }
+
+            setSelectedQuestionIds([])
+            setBulkError('')
+
+            toast.success(
+                response.data.message ||
+                `${response.data.deletedCount || idsToDelete.length} questions deleted successfully!`
+            )
+
+            setRefreshKey(key => key + 1)
+        } catch (err) {
+            const message =
+                err.response?.data?.message ||
+                'Unable to delete selected questions. Please try again.'
+
+            setBulkError(message)
+            toast.error(message)
+        } finally {
+            setBulkDeleting(false)
+        }
+    }
+
+    const handleBulkDelete = () => {
+        if (
+            selectedQuestionIds.length === 0 ||
+            bulkDeleting
+        ) {
+            return
+        }
+
+        toast((t) => (
+            <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+                minWidth: '250px'
+            }}>
+                <div>
+                    <p style={{
+                        color: '#F1ECF8',
+                        fontWeight: '700',
+                        margin: '0 0 5px'
+                    }}>
+                        Delete selected questions?
+                    </p>
+
+                    <p style={{
+                        color: '#C5B9D0',
+                        fontSize: '13px',
+                        margin: 0
+                    }}>
+                        Are you sure you want to delete {selectedQuestionIds.length} selected question{selectedQuestionIds.length !== 1 ? 's' : ''}? This action cannot be undone.
+                    </p>
+                </div>
+
+                <div style={{
+                    display: 'flex',
+                    gap: '10px',
+                    flexWrap: 'wrap'
+                }}>
+                    <button
+                        onClick={() => confirmBulkDelete(t.id)}
+                        style={{
+                            padding: '8px 14px',
+                            background: '#D5A5CB',
+                            color: '#211B32',
+                            border: 'none',
+                            borderRadius: '7px',
+                            fontWeight: '700',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Yes, Delete All
+                    </button>
+
+                    <button
+                        onClick={() => toast.dismiss(t.id)}
+                        style={{
+                            padding: '8px 14px',
+                            background: 'rgba(255,255,255,0.08)',
+                            color: '#F1ECF8',
+                            border: '1px solid rgba(184,160,232,0.25)',
+                            borderRadius: '7px',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        ), {
+            duration: Infinity,
+            style: {
+                background: '#30283F',
+                border: '1px solid rgba(184,160,232,0.3)',
+                borderRadius: '12px',
+                padding: '16px'
+            }
+        })
+    }
+
+    const handleMarkWeak = async (question) => {
         try {
             setWeakLoadingId(question._id)
 
             const response = await API.put(
                 `/questions/${question._id}/revisit`,
-                {
-                    action: 'mark-weak'
-                }
+                { action: 'mark-weak' }
             )
 
             const updatedQuestion = response.data.question
 
-            setQuestions((previousQuestions) =>
-                previousQuestions.map((item) =>
+            setQuestions(previousQuestions =>
+                previousQuestions.map(item =>
                     item._id === question._id
                         ? updatedQuestion
                         : item
@@ -281,22 +453,18 @@ const Questions = () => {
                 'Question marked weak successfully!'
             )
 
-            setRefreshKey((key) => key + 1)
-
+            setRefreshKey(key => key + 1)
         } catch (err) {
-
             toast.error(
                 err.response?.data?.message ||
                 'Unable to mark question as weak.'
             )
-
         } finally {
             setWeakLoadingId(null)
         }
     }
 
     const handleEdit = (question) => {
-
         setEditingQuestion(question)
 
         setEditFormData({
@@ -311,11 +479,10 @@ const Questions = () => {
         setEditError('')
     }
 
-    const handleEditChange = (e) => {
+    const handleEditChange = (event) => {
+        const { name, value } = event.target
 
-        const { name, value } = e.target
-
-        setEditFormData((previousData) => ({
+        setEditFormData(previousData => ({
             ...previousData,
             [name]: value
         }))
@@ -326,9 +493,8 @@ const Questions = () => {
         setEditError('')
     }
 
-    const handleUpdate = async (e) => {
-
-        e.preventDefault()
+    const handleUpdate = async (event) => {
+        event.preventDefault()
         setEditError('')
 
         if (
@@ -342,14 +508,15 @@ const Questions = () => {
         }
 
         if (editFormData.problemDescription.length > 10000) {
-            setEditError('Problem Description cannot exceed 10000 characters.')
+            setEditError(
+                'Problem Description cannot exceed 10000 characters.'
+            )
             return
         }
 
         setEditLoading(true)
 
         try {
-
             const response = await API.put(
                 `/questions/${editingQuestion._id}`,
                 {
@@ -358,7 +525,8 @@ const Questions = () => {
                     topic: editFormData.topic.trim(),
                     difficulty: editFormData.difficulty,
                     notes: editFormData.notes.trim(),
-                    problemDescription: editFormData.problemDescription.trim()
+                    problemDescription:
+                        editFormData.problemDescription.trim()
                 }
             )
 
@@ -368,8 +536,8 @@ const Questions = () => {
                 difficulty: editFormData.difficulty
             }
 
-            setQuestions((previousQuestions) =>
-                previousQuestions.map((question) =>
+            setQuestions(previousQuestions =>
+                previousQuestions.map(question =>
                     question._id === editingQuestion._id
                         ? updatedQuestion
                         : question
@@ -380,33 +548,30 @@ const Questions = () => {
             setEditError('')
 
             toast.success('Question updated successfully!')
-
         } catch (err) {
-
             setEditError(
                 err.response?.data?.message ||
                 'Unable to update the question. Please try again.'
             )
-
         } finally {
-
             setEditLoading(false)
-
         }
     }
 
     const confirmDelete = async (question, toastId) => {
-
         toast.dismiss(toastId)
 
         try {
-
             await API.delete(`/questions/${question._id}`)
 
-            setQuestions((previousQuestions) =>
+            setQuestions(previousQuestions =>
                 previousQuestions.filter(
-                    (item) => item._id !== question._id
+                    item => item._id !== question._id
                 )
+            )
+
+            setSelectedQuestionIds(previousIds =>
+                previousIds.filter(id => id !== question._id)
             )
 
             if (editingQuestion?._id === question._id) {
@@ -418,20 +583,16 @@ const Questions = () => {
             }
 
             toast.success('Question deleted successfully!')
-            setRefreshKey((key) => key + 1)
-
+            setRefreshKey(key => key + 1)
         } catch (err) {
-
             toast.error(
                 err.response?.data?.message ||
                 'Unable to delete the question.'
             )
-
         }
     }
 
     const handleDelete = (question) => {
-
         toast((t) => (
             <div style={{
                 display: 'flex',
@@ -439,7 +600,6 @@ const Questions = () => {
                 gap: '12px',
                 minWidth: '230px'
             }}>
-
                 <div>
                     <p style={{
                         color: '#F1ECF8',
@@ -462,7 +622,6 @@ const Questions = () => {
                     display: 'flex',
                     gap: '10px'
                 }}>
-
                     <button
                         onClick={() => confirmDelete(question, t.id)}
                         style={{
@@ -491,9 +650,7 @@ const Questions = () => {
                     >
                         Cancel
                     </button>
-
                 </div>
-
             </div>
         ), {
             duration: Infinity,
@@ -507,13 +664,14 @@ const Questions = () => {
     }
 
     const handleHintApproval = (question, hintData) => {
-        toast.success(`Hint ${hintData.hintNumber} approved for review!`)
+        toast.success(
+            `Hint ${hintData.hintNumber} approved for review!`
+        )
     }
 
-    // Update the note mark after saving or clearing a note
     const handleStickyNoteSaved = (questionId, hasNote) => {
-        setQuestions((previousQuestions) =>
-            previousQuestions.map((question) =>
+        setQuestions(previousQuestions =>
+            previousQuestions.map(question =>
                 question._id === questionId
                     ? { ...question, hasStickyNote: hasNote }
                     : question
@@ -542,15 +700,11 @@ const Questions = () => {
     }
 
     return (
-
         <div className="aurora-dashboard">
-
             <Navbar />
 
             <main className="dashboard-content">
-
                 <div className="dashboard-welcome">
-
                     <div>
                         <p className="dashboard-eyebrow">
                             YOUR CODING LIBRARY
@@ -563,7 +717,6 @@ const Questions = () => {
                             coding questions in one place.
                         </p>
                     </div>
-
                 </div>
 
                 <div style={{
@@ -574,7 +727,6 @@ const Questions = () => {
                     borderRadius: '16px',
                     boxShadow: '0 0 25px rgba(184,160,232,0.08)'
                 }}>
-
                     <p style={{
                         color: '#C5B9D0',
                         fontSize: '14px',
@@ -590,10 +742,7 @@ const Questions = () => {
                     }}>
                         {questions.length}
                     </h2>
-
                 </div>
-
-                {/* Weak Question Revisit */}
 
                 <div style={{
                     marginBottom: '24px',
@@ -603,7 +752,6 @@ const Questions = () => {
                     border: '1px solid rgba(184,160,232,0.65)',
                     boxShadow: '0 0 22px rgba(184,160,232,0.16)'
                 }}>
-
                     <button
                         type="button"
                         onClick={() => setShowWeakRevisit(!showWeakRevisit)}
@@ -622,13 +770,11 @@ const Questions = () => {
                             textAlign: 'left'
                         }}
                     >
-
                         <div style={{
                             display: 'flex',
                             alignItems: 'center',
                             gap: '14px'
                         }}>
-
                             <div style={{
                                 width: '43px',
                                 height: '43px',
@@ -640,28 +786,15 @@ const Questions = () => {
                                 alignItems: 'center',
                                 justifyContent: 'center'
                             }}>
-
-                                <svg
-                                    width="23"
-                                    height="23"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="#D8C8FF"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M12 3v3" />
-                                    <path d="M12 18v3" />
-                                    <path d="M3 12h3" />
-                                    <path d="M18 12h3" />
-                                    <circle cx="12" cy="12" r="5" />
-                                </svg>
-
+                                <span style={{
+                                    color: '#D8C8FF',
+                                    fontSize: '23px'
+                                }}>
+                                    ↻
+                                </span>
                             </div>
 
                             <div>
-
                                 <span style={{
                                     display: 'block',
                                     fontSize: '16px',
@@ -679,9 +812,7 @@ const Questions = () => {
                                 }}>
                                     SMART REVISION · Review your weak questions
                                 </span>
-
                             </div>
-
                         </div>
 
                         <div style={{
@@ -689,7 +820,6 @@ const Questions = () => {
                             alignItems: 'center',
                             gap: '12px'
                         }}>
-
                             <span style={{
                                 padding: '7px 12px',
                                 borderRadius: '8px',
@@ -703,43 +833,28 @@ const Questions = () => {
                                 {weakDueCount} Due
                             </span>
 
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#D8C8FF"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                style={{
-                                    transform: showWeakRevisit
-                                        ? 'rotate(180deg)'
-                                        : 'rotate(0deg)',
-                                    transition: 'transform 0.2s ease'
-                                }}
-                            >
-                                <path d="m6 9 6 6 6-6" />
-                            </svg>
-
+                            <span style={{
+                                color: '#D8C8FF',
+                                fontSize: '20px',
+                                transform: showWeakRevisit
+                                    ? 'rotate(180deg)'
+                                    : 'rotate(0deg)',
+                                transition: 'transform 0.2s ease'
+                            }}>
+                                ⌄
+                            </span>
                         </div>
-
                     </button>
 
                     {showWeakRevisit && (
-
                         <div style={{
                             padding: '0 16px 16px',
                             borderTop: '1px solid rgba(184,160,232,0.3)',
                             background: 'rgba(25,20,38,0.35)'
                         }}>
-
                             <RevisitQueue />
-
                         </div>
-
                     )}
-
                 </div>
 
                 <FilterBar
@@ -751,7 +866,6 @@ const Questions = () => {
                     onClear={clearFilters}
                 />
 
-                {/* Colour Tag Filter */}
                 <TagFilterBar
                     tags={tags}
                     selectedTagId={selectedTagId}
@@ -759,32 +873,63 @@ const Questions = () => {
                     loading={tagsLoading}
                 />
 
+                {!loading && !error && filteredQuestions.length > 0 && (
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        margin: '18px 0 12px',
+                        padding: '12px 15px',
+                        background: 'rgba(48,40,63,0.65)',
+                        border: '1px solid rgba(184,160,232,0.2)',
+                        borderRadius: '10px'
+                    }}>
+                        <SelectBox
+                            checked={allVisibleSelected}
+                            indeterminate={someVisibleSelected}
+                            onChange={handleSelectAll}
+                            disabled={bulkDeleting}
+                            label="Select all visible questions"
+                        />
+
+                        <span style={{
+                            color: '#D8CCE8',
+                            fontSize: '13px',
+                            fontWeight: '600'
+                        }}>
+                            Select all visible questions
+                        </span>
+                    </div>
+                )}
+
+                <BulkActionBar
+                    selectedCount={selectedQuestionIds.length}
+                    onDelete={handleBulkDelete}
+                    onClear={handleClearSelection}
+                    loading={bulkDeleting}
+                    error={bulkError}
+                />
+
                 <div style={{
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '14px'
+                    gap: '18px'
                 }}>
-
                     {loading ? (
-
                         <div className="empty-state aurora-panel">
                             <p>Loading your questions...</p>
                         </div>
-
                     ) : error ? (
-
                         <div className="dashboard-error">
                             <span>{error}</span>
 
                             <button
-                                onClick={() => setRefreshKey((key) => key + 1)}
+                                onClick={() => setRefreshKey(key => key + 1)}
                             >
                                 Try Again
                             </button>
                         </div>
-
                     ) : questions.length === 0 ? (
-
                         <div className="aurora-panel empty-state">
                             <div className="empty-icon">+</div>
 
@@ -794,9 +939,7 @@ const Questions = () => {
                                 Start adding coding questions to track your preparation.
                             </span>
                         </div>
-
                     ) : filteredQuestions.length === 0 ? (
-
                         <div className="aurora-panel empty-state">
                             <p>No questions found</p>
 
@@ -804,13 +947,9 @@ const Questions = () => {
                                 Try changing or clearing your selected filters.
                             </span>
                         </div>
-
                     ) : (
-
-                        filteredQuestions.map((question) => (
-
+                        filteredQuestions.map(question => (
                             editingQuestion?._id === question._id ? (
-
                                 <div
                                     key={question._id}
                                     style={{
@@ -821,23 +960,36 @@ const Questions = () => {
                                         boxShadow: '0 0 25px rgba(184,160,232,0.08)'
                                     }}
                                 >
-
-                                    <h2 style={{
-                                        color: '#F1ECF8',
-                                        fontSize: '20px',
-                                        margin: '0 0 20px'
+                                    <div style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '12px',
+                                        marginBottom: '20px'
                                     }}>
-                                        Edit Question
-                                    </h2>
+                                        <SelectBox
+                                            checked={selectedQuestionIds.includes(question._id)}
+                                            onChange={checked =>
+                                                handleSelectQuestion(question._id, checked)
+                                            }
+                                            disabled={bulkDeleting}
+                                            label={`Select ${question.title}`}
+                                        />
+
+                                        <h2 style={{
+                                            color: '#F1ECF8',
+                                            fontSize: '20px',
+                                            margin: 0
+                                        }}>
+                                            Edit Question
+                                        </h2>
+                                    </div>
 
                                     <form onSubmit={handleUpdate}>
-
                                         <div style={{
                                             display: 'flex',
                                             flexDirection: 'column',
                                             gap: '16px'
                                         }}>
-
                                             <div>
                                                 <label style={labelStyle}>
                                                     Question Title *
@@ -894,45 +1046,17 @@ const Questions = () => {
                                                     onChange={handleEditChange}
                                                     required
                                                     style={{
-                                                        width: '100%',
-                                                        padding: '13px 14px',
-                                                        boxSizing: 'border-box',
+                                                        ...inputStyle,
                                                         background: '#30283F',
-                                                        color: '#F1ECF8',
-                                                        border: '1px solid rgba(184,160,232,0.25)',
-                                                        borderRadius: '10px',
-                                                        fontSize: '14px',
-                                                        outline: 'none',
                                                         cursor: 'pointer'
                                                     }}
                                                 >
-                                                    <option value="" style={{
-                                                        background: '#30283F',
-                                                        color: '#F1ECF8'
-                                                    }}>
+                                                    <option value="">
                                                         Select difficulty
                                                     </option>
-
-                                                    <option value="easy" style={{
-                                                        background: '#30283F',
-                                                        color: '#F1ECF8'
-                                                    }}>
-                                                        Easy
-                                                    </option>
-
-                                                    <option value="medium" style={{
-                                                        background: '#30283F',
-                                                        color: '#F1ECF8'
-                                                    }}>
-                                                        Medium
-                                                    </option>
-
-                                                    <option value="hard" style={{
-                                                        background: '#30283F',
-                                                        color: '#F1ECF8'
-                                                    }}>
-                                                        Hard
-                                                    </option>
+                                                    <option value="easy">Easy</option>
+                                                    <option value="medium">Medium</option>
+                                                    <option value="hard">Hard</option>
                                                 </select>
                                             </div>
 
@@ -953,6 +1077,15 @@ const Questions = () => {
                                                         lineHeight: '1.6'
                                                     }}
                                                 />
+
+                                                <p style={{
+                                                    color: '#AFA4BE',
+                                                    fontSize: '12px',
+                                                    margin: '5px 0 0',
+                                                    textAlign: 'right'
+                                                }}>
+                                                    {editFormData.problemDescription.length}/10000 characters
+                                                </p>
                                             </div>
 
                                             <div>
@@ -987,7 +1120,6 @@ const Questions = () => {
                                                 flexWrap: 'wrap',
                                                 gap: '10px'
                                             }}>
-
                                                 <button
                                                     type="submit"
                                                     disabled={editLoading}
@@ -1019,37 +1151,18 @@ const Questions = () => {
                                                 >
                                                     Cancel
                                                 </button>
-
                                             </div>
-
                                         </div>
-
                                     </form>
-
                                 </div>
-
                             ) : (
-
                                 <div
                                     key={question._id}
                                     style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: '12px'
+                                        width: '100%',
+                                        minWidth: 0
                                     }}
                                 >
-
-                                    <div style={{
-                                        display: 'flex',
-                                        justifyContent: 'flex-end',
-                                        paddingRight: '4px'
-                                    }}>
-                                        <NoteMark
-                                            hasNote={Boolean(question.hasStickyNote)}
-                                            onClick={() => setStickyQuestion(question)}
-                                        />
-                                    </div>
-
                                     <QuestionRow
                                         question={question}
                                         onEdit={handleEdit}
@@ -1059,30 +1172,31 @@ const Questions = () => {
                                         tags={tags}
                                         onSaveTags={handleSaveQuestionTags}
                                         savingTags={savingTagsId === question._id}
+                                        selected={selectedQuestionIds.includes(question._id)}
+                                        onSelect={checked =>
+                                            handleSelectQuestion(question._id, checked)
+                                        }
+                                        onOpenNote={() => setStickyQuestion(question)}
+                                        bulkDeleting={bulkDeleting}
                                     />
 
                                     <div style={{
-                                        paddingLeft: '12px'
+                                        padding: '10px 0 0 12px'
                                     }}>
                                         <HintButton
                                             questionTitle={question.title || ''}
                                             topic={question.topic || ''}
                                             studentTried={question.notes || ''}
                                             problemDescription={question.problemDescription || ''}
-                                            onSave={(hintData) =>
+                                            onSave={hintData =>
                                                 handleHintApproval(question, hintData)
                                             }
                                         />
                                     </div>
-
                                 </div>
-
                             )
-
                         ))
-
                     )}
-
                 </div>
 
                 {!loading && !error && questions.length > 0 && (
@@ -1095,19 +1209,17 @@ const Questions = () => {
                         Showing {filteredQuestions.length} of {questions.length} questions
                     </p>
                 )}
-
             </main>
 
             {stickyQuestion && (
                 <StickyNotePanel
                     question={stickyQuestion}
                     onClose={() => setStickyQuestion(null)}
-                    onSaved={(hasNote) =>
+                    onSaved={hasNote =>
                         handleStickyNoteSaved(stickyQuestion._id, hasNote)
                     }
                 />
             )}
-
         </div>
     )
 }

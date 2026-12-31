@@ -1,23 +1,84 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import API from '../api/axios'
 import Navbar from '../components/Navbar'
+import ContinueDraftBanner from '../components/ContinueDraftBanner'
+import DraftSavedLabel from '../components/DraftSavedLabel'
+
+const emptyForm = {
+    title: '',
+    link: '',
+    topic: '',
+    difficulty: '',
+    notes: '',
+    problemDescription: ''
+}
 
 const AddQuestion = () => {
     const navigate = useNavigate()
 
-    const [formData, setFormData] = useState({
-        title: '',
-        link: '',
-        topic: '',
-        difficulty: '',
-        notes: '',
-        problemDescription: ''
-    })
+    const [formData, setFormData] = useState(emptyForm)
 
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+
+    const [draftData, setDraftData] = useState(null)
+    const [showDraftBanner, setShowDraftBanner] = useState(false)
+    const [draftChecked, setDraftChecked] = useState(false)
+    const [draftStatus, setDraftStatus] = useState('')
+
+    // Load an existing draft when the page opens
+    useEffect(() => {
+        const loadDraft = async () => {
+            try {
+                const response = await API.get('/drafts/add-question')
+
+                if (response.data.draft) {
+                    setDraftData(response.data.draft.data)
+                    setShowDraftBanner(true)
+                }
+            } catch (err) {
+                console.error('Failed to load draft:', err)
+            } finally {
+                setDraftChecked(true)
+            }
+        }
+
+        loadDraft()
+    }, [])
+
+    // Automatically save the form after 1 second of inactivity
+    useEffect(() => {
+        if (!draftChecked || showDraftBanner || loading) {
+            return
+        }
+
+        const hasData = Object.values(formData).some(
+            value => String(value).trim() !== ''
+        )
+
+        if (!hasData) {
+            return
+        }
+
+        setDraftStatus('saving')
+
+        const timer = setTimeout(async () => {
+            try {
+                await API.put('/drafts/add-question', {
+                    data: formData
+                })
+
+                setDraftStatus('saved')
+            } catch (err) {
+                console.error('Failed to save draft:', err)
+                setDraftStatus('error')
+            }
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    }, [formData, draftChecked, showDraftBanner, loading])
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -26,6 +87,36 @@ const AddQuestion = () => {
             ...prev,
             [name]: value
         }))
+    }
+
+    // Restore the saved form data
+    const handleContinueDraft = () => {
+        if (draftData) {
+            setFormData({
+                ...emptyForm,
+                ...draftData
+            })
+        }
+
+        setShowDraftBanner(false)
+        setDraftStatus('')
+    }
+
+    // Delete the saved draft
+    const handleDiscardDraft = async () => {
+        try {
+            await API.delete('/drafts/add-question')
+
+            setDraftData(null)
+            setShowDraftBanner(false)
+            setFormData(emptyForm)
+            setDraftStatus('')
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                'Failed to discard draft. Please try again.'
+            )
+        }
     }
 
     const handleSubmit = async (e) => {
@@ -53,6 +144,13 @@ const AddQuestion = () => {
                 notes: formData.notes.trim(),
                 problemDescription: formData.problemDescription.trim()
             })
+
+            // Delete the draft after the question is successfully saved
+            try {
+                await API.delete('/drafts/add-question')
+            } catch (draftError) {
+                console.error('Failed to delete submitted draft:', draftError)
+            }
 
             navigate('/questions')
         } catch (err) {
@@ -108,6 +206,13 @@ const AddQuestion = () => {
                 }}>
                     Save a coding question to track your placement preparation.
                 </p>
+
+                {showDraftBanner && (
+                    <ContinueDraftBanner
+                        onContinue={handleContinueDraft}
+                        onDiscard={handleDiscardDraft}
+                    />
+                )}
 
                 <div style={{
                     background: '#251F33',
@@ -240,6 +345,12 @@ const AddQuestion = () => {
                                     lineHeight: '1.6'
                                 }}
                             />
+                        </div>
+
+                        <div style={{
+                            minHeight: '16px'
+                        }}>
+                            <DraftSavedLabel status={draftStatus} />
                         </div>
 
                         {error && (

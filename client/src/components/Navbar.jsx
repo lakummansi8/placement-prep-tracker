@@ -23,7 +23,8 @@ import {
     Menu,
     BookHeart,
     Tags,
-    PlayCircle
+    PlayCircle,
+    Lightbulb
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -75,15 +76,18 @@ const Navbar = () => {
 
     const links = [
         { name: 'Dashboard', path: '/', icon: House },
+
         { name: 'My Questions', path: '/questions', icon: BookOpen },
-        { name: 'Colour Tags', path: '/tags', icon: Tags },
         { name: 'Add Question', path: '/questions/new', icon: Plus },
+        { name: 'Colour Tags', path: '/tags', icon: Tags },
+
         { name: 'Revise Today', path: '/revise', icon: RefreshCw },
         { name: 'Speak Aloud', path: '/speak-aloud', icon: Mic },
         { name: 'Companies', path: '/companies', icon: Building2 },
         { name: 'Skill Tree', path: '/skill-tree', icon: GitBranch },
         { name: 'Interview Story Wall', path: '/stories', icon: MessageSquareText },
         { name: 'My Best Stories (STAR)', path: '/star-stories', icon: BookHeart },
+        { name: 'Rejection to Lesson Board', path: '/lessons', icon: Lightbulb },
         { name: 'AI Mock Interview', path: '/ai-interview', icon: Bot },
         { name: 'Preparation Plan', path: '/company-plan', icon: ClipboardList },
         { name: 'Applications', path: '/applications', icon: BriefcaseBusiness },

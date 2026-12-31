@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -8,6 +7,8 @@ import Navbar from '../components/Navbar'
 import CompanyCard from '../components/CompanyCard'
 import ReadinessGauge from '../components/ReadinessGauge'
 import WeakTopicList from '../components/WeakTopicList'
+import ContinueDraftBanner from '../components/ContinueDraftBanner'
+import DraftSavedLabel from '../components/DraftSavedLabel'
 
 const initialForm = {
     name: '',
@@ -38,6 +39,12 @@ function Companies() {
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
     const [formData, setFormData] = useState(initialForm)
+
+    // Draft states
+    const [draftData, setDraftData] = useState(null)
+    const [showDraftBanner, setShowDraftBanner] = useState(false)
+    const [draftChecked, setDraftChecked] = useState(false)
+    const [draftStatus, setDraftStatus] = useState('')
 
     const [readiness, setReadiness] = useState(null)
     const [readinessLoading, setReadinessLoading] = useState(false)
@@ -92,6 +99,78 @@ function Companies() {
         }
     }, [companyId])
 
+    // Load saved Add Company draft
+    useEffect(() => {
+        if (companyId) return
+
+        const loadDraft = async () => {
+            try {
+                const response = await API.get('/drafts/add-company')
+
+                if (response.data.draft) {
+                    setDraftData(response.data.draft.data)
+                    setShowDraftBanner(true)
+                }
+            } catch (err) {
+                console.error('Failed to load company draft:', err)
+            } finally {
+                setDraftChecked(true)
+            }
+        }
+
+        loadDraft()
+    }, [companyId])
+
+    // Automatically save the company form draft
+    useEffect(() => {
+        if (
+            !draftChecked ||
+            companyId ||
+            !showForm ||
+            editingId ||
+            showDraftBanner ||
+            saving
+        ) {
+            return
+        }
+
+        const hasData = Boolean(
+            formData.name.trim() ||
+            formData.role.trim() ||
+            formData.rounds.trim() ||
+            formData.applyBy ||
+            formData.resumeId ||
+            formData.topics.some(topic => topic.name.trim())
+        )
+
+        if (!hasData) return
+
+        setDraftStatus('saving')
+
+        const timer = setTimeout(async () => {
+            try {
+                await API.put('/drafts/add-company', {
+                    data: formData
+                })
+
+                setDraftStatus('saved')
+            } catch (err) {
+                console.error('Failed to save company draft:', err)
+                setDraftStatus('error')
+            }
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    }, [
+        formData,
+        draftChecked,
+        companyId,
+        showForm,
+        editingId,
+        showDraftBanner,
+        saving
+    ])
+
     const handleChange = (e) => {
         setFormData({
             ...formData,
@@ -137,6 +216,44 @@ function Companies() {
         setError('')
     }
 
+    // Continue saved draft
+    const handleContinueDraft = () => {
+        if (!draftData) return
+
+        setFormData({
+            ...initialForm,
+            ...draftData,
+            topics: Array.isArray(draftData.topics) && draftData.topics.length
+                ? draftData.topics
+                : [{ name: '', weight: 3 }]
+        })
+
+        setEditingId(null)
+        setShowForm(true)
+        setShowDraftBanner(false)
+        setDraftStatus('')
+        setError('')
+
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+
+    // Discard saved draft
+    const handleDiscardDraft = async () => {
+        try {
+            await API.delete('/drafts/add-company')
+
+            setDraftData(null)
+            setShowDraftBanner(false)
+            setDraftStatus('')
+
+            toast.success('Draft discarded.')
+        } catch (err) {
+            toast.error(
+                err.response?.data?.message || 'Failed to discard draft.'
+            )
+        }
+    }
+
     const handleSubmit = async (e) => {
         e.preventDefault()
         setSaving(true)
@@ -166,12 +283,32 @@ function Companies() {
                 toast.success('Company added successfully!')
             }
 
+            // Delete draft after successfully adding a new company
+            if (!editingId) {
+                try {
+                    await API.delete('/drafts/add-company')
+                } catch (draftError) {
+                    console.error(
+                        'Failed to delete submitted draft:',
+                        draftError
+                    )
+                }
+
+                setDraftData(null)
+                setShowDraftBanner(false)
+                setDraftStatus('')
+            }
+
             resetForm()
             await fetchCompanies()
+
         } catch (err) {
-            const message = err.response?.data?.message || 'Failed to save company.'
+            const message =
+                err.response?.data?.message || 'Failed to save company.'
+
             setError(message)
             toast.error(message)
+
         } finally {
             setSaving(false)
         }
@@ -417,6 +554,7 @@ function Companies() {
 
                     <div style={{ marginBottom: '30px' }}>
                         <p className="dashboard-eyebrow">CAREER TRACKER</p>
+
                         <h1 style={{
                             fontSize: '32px',
                             fontWeight: '700',
@@ -426,6 +564,7 @@ function Companies() {
                         }}>
                             Companies
                         </h1>
+
                         <p style={{
                             color: '#BDB0D0',
                             fontSize: '14px',
@@ -434,6 +573,14 @@ function Companies() {
                             Keep track of your target companies and application deadlines.
                         </p>
                     </div>
+
+                    {/* Continue Draft Banner */}
+                    {showDraftBanner && (
+                        <ContinueDraftBanner
+                            onContinue={handleContinueDraft}
+                            onDiscard={handleDiscardDraft}
+                        />
+                    )}
 
                     <div style={{
                         display: 'flex',
@@ -477,11 +624,19 @@ function Companies() {
                             }}
                         >
                             <p className="dashboard-eyebrow">COMPANY DETAILS</p>
+
                             <h2 style={{ marginBottom: '22px' }}>
                                 {editingId ? 'Edit Company' : 'Add New Company'}
                             </h2>
 
                             <form onSubmit={handleSubmit}>
+
+                                {!editingId && (
+                                    <div style={{ marginBottom: '15px' }}>
+                                        <DraftSavedLabel status={draftStatus} />
+                                    </div>
+                                )}
+
                                 <div style={{
                                     display: 'grid',
                                     gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
@@ -489,6 +644,7 @@ function Companies() {
                                 }}>
                                     <div>
                                         <label style={labelStyle}>Company Name</label>
+
                                         <input
                                             style={inputStyle}
                                             name="name"
@@ -501,6 +657,7 @@ function Companies() {
 
                                     <div>
                                         <label style={labelStyle}>Job Role</label>
+
                                         <input
                                             style={inputStyle}
                                             name="role"
@@ -513,6 +670,7 @@ function Companies() {
 
                                     <div>
                                         <label style={labelStyle}>Interview Rounds</label>
+
                                         <input
                                             style={inputStyle}
                                             name="rounds"
@@ -524,6 +682,7 @@ function Companies() {
 
                                     <div>
                                         <label style={labelStyle}>Application Deadline</label>
+
                                         <input
                                             style={{ ...inputStyle, colorScheme: 'dark' }}
                                             type="date"
@@ -596,6 +755,7 @@ function Companies() {
                                             }}>
                                                 Required Topics
                                             </h3>
+
                                             <p style={{
                                                 margin: 0,
                                                 color: '#BDB0D0',
@@ -634,6 +794,7 @@ function Companies() {
                                                 <label style={labelStyle}>
                                                     Topic Name
                                                 </label>
+
                                                 <input
                                                     style={inputStyle}
                                                     placeholder="e.g. JavaScript"
@@ -650,6 +811,7 @@ function Companies() {
                                                 <label style={labelStyle}>
                                                     Weight (1–5)
                                                 </label>
+
                                                 <select
                                                     style={{
                                                         ...inputStyle,
@@ -700,6 +862,7 @@ function Companies() {
 
                                 <div style={{ marginTop: '22px' }}>
                                     <label style={labelStyle}>Application Status</label>
+
                                     <div style={{
                                         display: 'flex',
                                         flexWrap: 'wrap',
@@ -754,7 +917,11 @@ function Companies() {
                                             color: '#211B32'
                                         }}
                                     >
-                                        {saving ? 'Saving...' : editingId ? 'Update Company' : 'Save Company'}
+                                        {saving
+                                            ? 'Saving...'
+                                            : editingId
+                                                ? 'Update Company'
+                                                : 'Save Company'}
                                     </button>
 
                                     <button
@@ -792,6 +959,7 @@ function Companies() {
                             gap: '12px'
                         }}>
                             <h2 style={{ margin: 0 }}>All Companies</h2>
+
                             <span style={{
                                 color: '#B8A0E8',
                                 fontSize: '13px',

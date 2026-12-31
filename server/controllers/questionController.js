@@ -394,7 +394,105 @@ export const deleteQuestion = async (req, res, next) => {
     }
 }
 
-// 5. Get questions due for revision
+// 5. Delete multiple questions
+export const bulkDeleteQuestions = async (req, res, next) => {
+    try {
+        const { questionIds } = req.body
+
+        // Validate input
+        if (!Array.isArray(questionIds)) {
+            return res.status(400).json({
+                message: 'questionIds must be an array'
+            })
+        }
+
+        if (questionIds.length === 0) {
+            return res.status(400).json({
+                message: 'Please select at least one question'
+            })
+        }
+
+        if (questionIds.length > 100) {
+            return res.status(400).json({
+                message: 'You can delete a maximum of 100 questions at once'
+            })
+        }
+
+        // Validate every ID
+        const invalidIds = questionIds.some(
+            id =>
+                typeof id !== 'string' ||
+                !/^[0-9a-fA-F]{24}$/.test(id) ||
+                !mongoose.Types.ObjectId.isValid(id)
+        )
+
+        if (invalidIds) {
+            return res.status(400).json({
+                message: 'One or more question IDs are invalid'
+            })
+        }
+
+        // Reject duplicate IDs
+        const uniqueIds = [...new Set(questionIds)]
+
+        if (uniqueIds.length !== questionIds.length) {
+            return res.status(400).json({
+                message: 'Duplicate question IDs are not allowed'
+            })
+        }
+
+        const objectIds = uniqueIds.map(
+            id => new mongoose.Types.ObjectId(id)
+        )
+
+        // Find only questions belonging to the logged-in user
+        const questions = await Question.find({
+            _id: { $in: objectIds },
+            userId: req.user.id
+        })
+
+        // Do not delete anything if even one question is missing
+        // or belongs to another user
+        if (questions.length !== objectIds.length) {
+            return res.status(404).json({
+                message: 'One or more selected questions were not found or you are not authorized to delete them'
+            })
+        }
+
+        // Delete only the verified questions owned by this user
+        const deleteResult = await Question.deleteMany({
+            _id: { $in: objectIds },
+            userId: req.user.id
+        })
+
+        if (deleteResult.deletedCount !== objectIds.length) {
+            return res.status(409).json({
+                message: 'Some questions could not be deleted. Please refresh and try again.'
+            })
+        }
+
+        // Record each deletion in the existing activity log
+        const activityLogs = questions.map(question => ({
+            userId: req.user.id,
+            action: 'deleted',
+            entity: 'question',
+            entityId: question._id,
+            before: getQuestionData(question),
+            after: null
+        }))
+
+        await ActivityLog.insertMany(activityLogs)
+
+        res.status(200).json({
+            message: `${deleteResult.deletedCount} questions deleted successfully`,
+            deletedCount: deleteResult.deletedCount
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+// 6. Get questions due for revision
 export const getDueQuestions = async (req, res, next) => {
     try {
         const today = new Date()
@@ -411,7 +509,7 @@ export const getDueQuestions = async (req, res, next) => {
     }
 }
 
-// 6. Revise a question
+// 7. Revise a question
 export const reviseQuestion = async (req, res, next) => {
     try {
         const question = await Question.findOne({
@@ -462,7 +560,7 @@ export const reviseQuestion = async (req, res, next) => {
     }
 }
 
-// 7. Get topic-wise statistics
+// 8. Get topic-wise statistics
 export const getTopicStats = async (req, res, next) => {
     try {
         const questions = await Question.find({
@@ -491,7 +589,7 @@ export const getTopicStats = async (req, res, next) => {
     }
 }
 
-// 8. Get current coding streak
+// 9. Get current coding streak
 export const getStreak = async (req, res, next) => {
     try {
         const questions = await Question.find(
@@ -547,7 +645,7 @@ export const getStreak = async (req, res, next) => {
     }
 }
 
-// 9. Get weak questions due for revisit
+// 10. Get weak questions due for revisit
 export const getRevisitQuestions = async (req, res, next) => {
     try {
         const today = new Date()
@@ -565,7 +663,7 @@ export const getRevisitQuestions = async (req, res, next) => {
     }
 }
 
-// 10. Mark a question weak or complete its revisit
+// 11. Mark a question weak or complete its revisit
 export const updateQuestionRevisit = async (req, res, next) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {

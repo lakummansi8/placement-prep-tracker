@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -6,6 +5,8 @@ import toast from 'react-hot-toast'
 import API from '../api/axios'
 import Navbar from '../components/Navbar'
 import AnswerTimer from '../components/AnswerTimer'
+import ContinueDraftBanner from '../components/ContinueDraftBanner'
+import DraftSavedLabel from '../components/DraftSavedLabel'
 
 const initialQuestionForm = {
     question: '',
@@ -77,6 +78,12 @@ function MockInterviewPage() {
     const [error, setError] = useState('')
     const [timerKey, setTimerKey] = useState(0)
 
+    // Add Interview Question draft states
+    const [questionDraft, setQuestionDraft] = useState(null)
+    const [showQuestionDraftBanner, setShowQuestionDraftBanner] = useState(false)
+    const [questionDraftChecked, setQuestionDraftChecked] = useState(false)
+    const [questionDraftStatus, setQuestionDraftStatus] = useState('')
+
     const fetchData = useCallback(async () => {
         try {
             setLoading(true)
@@ -123,7 +130,140 @@ function MockInterviewPage() {
         fetchData()
     }, [fetchData])
 
+    // Load saved Add Interview Question draft
+    useEffect(() => {
+        let cancelled = false
+
+        const loadQuestionDraft = async () => {
+            try {
+                const response = await API.get(
+                    '/drafts/mock-interview-question'
+                )
+
+                if (cancelled) return
+
+                const draft = response.data?.draft?.data
+
+                // Only show a draft belonging to this company
+                if (draft && draft.companyId === companyId) {
+                    setQuestionDraft(
+                        draft.questionForm || initialQuestionForm
+                    )
+                }
+            } catch (err) {
+                console.error(
+                    'Unable to load interview question draft:',
+                    err
+                )
+            } finally {
+                if (!cancelled) {
+                    setQuestionDraftChecked(true)
+                }
+            }
+        }
+
+        loadQuestionDraft()
+
+        return () => {
+            cancelled = true
+        }
+    }, [companyId])
+
+    // Automatically save the Add Interview Question form
+    useEffect(() => {
+        const hasQuestionContent = (
+            questionForm.question.trim() ||
+            questionForm.sampleAnswer.trim()
+        )
+
+        if (
+            !showQuestionForm ||
+            !questionDraftChecked ||
+            showQuestionDraftBanner ||
+            !hasQuestionContent ||
+            savingQuestion
+        ) {
+            return
+        }
+
+        setQuestionDraftStatus('saving')
+
+        const timer = setTimeout(async () => {
+            try {
+                await API.put('/drafts/mock-interview-question', {
+                    data: {
+                        companyId,
+                        questionForm
+                    }
+                })
+
+                setQuestionDraftStatus('saved')
+            } catch (err) {
+                console.error(
+                    'Unable to save interview question draft:',
+                    err
+                )
+
+                setQuestionDraftStatus('error')
+            }
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    }, [
+        questionForm,
+        companyId,
+        showQuestionForm,
+        questionDraftChecked,
+        showQuestionDraftBanner,
+        savingQuestion
+    ])
+
     const currentQuestion = questions[currentIndex]
+
+    // Open or close the Add Interview Question form
+    const handleToggleQuestionForm = () => {
+        if (showQuestionForm) {
+            setShowQuestionForm(false)
+            return
+        }
+
+        setShowQuestionForm(true)
+
+        if (questionDraft) {
+            setShowQuestionDraftBanner(true)
+        }
+    }
+
+    // Continue the saved question form draft
+    const handleContinueQuestionDraft = () => {
+        if (!questionDraft) return
+
+        setQuestionForm({
+            ...initialQuestionForm,
+            ...questionDraft
+        })
+
+        setShowQuestionDraftBanner(false)
+        setQuestionDraft(null)
+        setQuestionDraftStatus('saved')
+    }
+
+    // Discard the saved question form draft
+    const handleDiscardQuestionDraft = async () => {
+        try {
+            await API.delete('/drafts/mock-interview-question')
+
+            setQuestionDraft(null)
+            setShowQuestionDraftBanner(false)
+            setQuestionForm(initialQuestionForm)
+            setQuestionDraftStatus('')
+
+            toast.success('Interview question draft discarded.')
+        } catch (err) {
+            console.error('Unable to discard question draft:', err)
+            toast.error('Unable to discard interview question draft.')
+        }
+    }
 
     const handleAddQuestion = async (e) => {
         e.preventDefault()
@@ -142,7 +282,20 @@ function MockInterviewPage() {
                 setQuestions(previous => [...previous, newQuestion])
             }
 
+            // Delete the draft after the question is successfully added
+            try {
+                await API.delete('/drafts/mock-interview-question')
+            } catch (draftError) {
+                console.error(
+                    'Question added, but draft could not be deleted:',
+                    draftError
+                )
+            }
+
             setQuestionForm(initialQuestionForm)
+            setQuestionDraft(null)
+            setShowQuestionDraftBanner(false)
+            setQuestionDraftStatus('')
             setShowQuestionForm(false)
 
             toast.success('Interview question added!')
@@ -416,9 +569,7 @@ function MockInterviewPage() {
 
                                 <button
                                     type="button"
-                                    onClick={() => setShowQuestionForm(
-                                        previous => !previous
-                                    )}
+                                    onClick={handleToggleQuestionForm}
                                     style={secondaryButton}
                                 >
                                     {showQuestionForm
@@ -442,6 +593,19 @@ function MockInterviewPage() {
                                     }}>
                                         Add Interview Question
                                     </h3>
+
+                                    {showQuestionDraftBanner && (
+                                        <ContinueDraftBanner
+                                            onContinue={handleContinueQuestionDraft}
+                                            onDiscard={handleDiscardQuestionDraft}
+                                        />
+                                    )}
+
+                                    <div style={{ marginBottom: '12px' }}>
+                                        <DraftSavedLabel
+                                            status={questionDraftStatus}
+                                        />
+                                    </div>
 
                                     <form onSubmit={handleAddQuestion}>
                                         <div style={{ marginBottom: '15px' }}>
@@ -758,16 +922,23 @@ function MockInterviewPage() {
                                         <button
                                             type="button"
                                             onClick={handleFinishSession}
-                                            disabled={savingSession || savedAnswers.length === 0 && !answer.trim()}
+                                            disabled={
+                                                savingSession ||
+                                                (savedAnswers.length === 0 && !answer.trim())
+                                            }
                                             style={{
                                                 ...primaryButton,
                                                 marginTop: '20px',
-                                                opacity: savingSession || savedAnswers.length === 0 && !answer.trim()
-                                                    ? 0.5
-                                                    : 1,
-                                                cursor: savingSession || savedAnswers.length === 0 && !answer.trim()
-                                                    ? 'not-allowed'
-                                                    : 'pointer'
+                                                opacity:
+                                                    savingSession ||
+                                                    (savedAnswers.length === 0 && !answer.trim())
+                                                        ? 0.5
+                                                        : 1,
+                                                cursor:
+                                                    savingSession ||
+                                                    (savedAnswers.length === 0 && !answer.trim())
+                                                        ? 'not-allowed'
+                                                        : 'pointer'
                                             }}
                                         >
                                             {savingSession

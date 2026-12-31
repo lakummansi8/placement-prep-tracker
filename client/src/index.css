@@ -523,9 +523,24 @@ body:has(.aurora-sidebar) {
 
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
     margin-bottom: 22px;
+    align-items: stretch;
+}
+
+.dashboard-panel {
+    min-width: 0;
+    height: 460px;
+}
+
+.dashboard-panel > .aurora-panel {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .aurora-panel {
@@ -540,8 +555,6 @@ body:has(.aurora-sidebar) {
     border: 1px solid rgba(184, 160, 232, 0.15);
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.14);
     backdrop-filter: blur(12px);
-
-    /* NEW: Smooth dashboard panel hover */
     transition:
         transform 0.25s ease,
         box-shadow 0.25s ease,
@@ -562,6 +575,7 @@ body:has(.aurora-sidebar) {
     align-items: center;
     gap: 12px;
     margin-bottom: 22px;
+    flex-shrink: 0;
 }
 
 .panel-heading h3 {
@@ -622,6 +636,15 @@ body:has(.aurora-sidebar) {
 /* =====================================
    REVISION LIST
 ===================================== */
+
+.due-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 10px;
+    overscroll-behavior: contain;
+}
 
 .due-item {
     display: flex;
@@ -700,6 +723,15 @@ body:has(.aurora-sidebar) {
    TOPIC STRENGTH
 ===================================== */
 
+.topic-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 10px;
+    overscroll-behavior: contain;
+}
+
 .topic-item {
     margin-bottom: 23px;
 }
@@ -737,6 +769,43 @@ body:has(.aurora-sidebar) {
     background: linear-gradient(90deg, #9273C6, #B8A0E8, #A8D8CB);
     box-shadow: 0 0 13px rgba(184, 160, 232, 0.3);
     transition: width 0.5s ease;
+}
+
+/* =====================================
+   DASHBOARD SCROLLBARS
+===================================== */
+
+.due-list::-webkit-scrollbar,
+.topic-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.due-list::-webkit-scrollbar-track,
+.topic-list::-webkit-scrollbar-track {
+    background: rgba(184, 160, 232, 0.06);
+    border-radius: 20px;
+}
+
+.due-list::-webkit-scrollbar-thumb,
+.topic-list::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+        180deg,
+        #9273C6,
+        #B8A0E8,
+        #A8D8CB
+    );
+    border-radius: 20px;
+}
+
+.due-list::-webkit-scrollbar-thumb:hover,
+.topic-list::-webkit-scrollbar-thumb:hover {
+    background: #D5A5CB;
+}
+
+.due-list,
+.topic-list {
+    scrollbar-width: thin;
+    scrollbar-color: #9273C6 rgba(184, 160, 232, 0.06);
 }
 
 /* =====================================
@@ -890,7 +959,6 @@ body:has(.aurora-sidebar) {
    GLOBAL BUTTON HOVER EFFECTS
 ===================================== */
 
-/* Smooth transition for all buttons */
 button {
     transition:
         filter 0.2s ease,
@@ -901,19 +969,16 @@ button {
         border-color 0.2s ease;
 }
 
-/* Slight fade and brightness on hover */
 button:hover:not(:disabled) {
     filter: brightness(1.12);
     opacity: 0.88;
 }
 
-/* Small press effect on click */
 button:active:not(:disabled) {
     filter: brightness(0.96);
     transform: scale(0.98);
 }
 
-/* Disabled buttons remain unchanged */
 button:disabled {
     cursor: not-allowed;
     opacity: 0.55;
@@ -924,7 +989,6 @@ button:disabled:hover {
     transform: none;
 }
 
-/* Keyboard accessibility */
 button:focus-visible,
 a:focus-visible {
     outline: 2px solid #B8A0E8;
@@ -1027,6 +1091,10 @@ a:focus-visible {
         grid-template-columns: 1fr;
     }
 
+    .dashboard-panel {
+        height: 420px;
+    }
+
     .companies-grid {
         grid-template-columns: 1fr;
         gap: 18px;
@@ -1076,6 +1144,15 @@ a:focus-visible {
 
     .panel-heading h3 {
         font-size: 18px;
+    }
+
+    .dashboard-panel {
+        height: 390px;
+    }
+
+    .due-list,
+    .topic-list {
+        padding-right: 7px;
     }
 
     .deadline-item {
