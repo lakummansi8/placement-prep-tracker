@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import API from '../api/axios'
 import Navbar from '../components/Navbar'
@@ -219,10 +218,10 @@ const AiInterviewPage = () => {
                 {`
                     .ai-interview-page {
                         width: 100%;
-                        max-width: 850px;
+                        max-width: 1200px;
                         min-width: 0;
                         margin: 0 auto;
-                        padding: 28px;
+                        padding: 48px 28px 35px;
                         color: #f5f3ff;
                         box-sizing: border-box;
                         overflow-wrap: break-word;
@@ -232,11 +231,41 @@ const AiInterviewPage = () => {
                         box-sizing: border-box;
                     }
 
+                    .ai-interview-eyebrow {
+                        color: #B8A0E8;
+                        font-size: 13px;
+                        font-weight: 700;
+                        letter-spacing: 1.8px;
+                        margin: 0 0 16px;
+                    }
+
+                    .ai-interview-heading {
+                        font-size: 34px;
+                        line-height: 1.3;
+                        margin: 0 0 12px;
+                        color: #f5f3ff;
+                    }
+
+                    .ai-interview-description {
+                        color: #c4b5fd;
+                        margin: 0 0 28px;
+                        line-height: 1.6;
+                    }
+
                     .ai-interview-card {
-                        padding: 22px;
+                        width: 100%;
+                        padding: 28px;
                         border-radius: 16px;
                         background: rgba(196, 181, 253, 0.07);
                         border: 1px solid rgba(196, 181, 253, 0.18);
+                    }
+
+                    .ai-interview-card label {
+                        display: block;
+                        margin-bottom: 8px;
+                        color: #e5ddf3;
+                        font-size: 14px;
+                        font-weight: 600;
                     }
 
                     .ai-interview-page button {
@@ -255,9 +284,13 @@ const AiInterviewPage = () => {
                             padding: 84px 16px 28px;
                         }
 
-                        .ai-interview-page h1 {
-                            font-size: 23px;
+                        .ai-interview-heading {
+                            font-size: 25px;
                             line-height: 1.4;
+                        }
+
+                        .ai-interview-eyebrow {
+                            font-size: 11px;
                         }
 
                         .ai-interview-card {
@@ -279,14 +312,15 @@ const AiInterviewPage = () => {
             </style>
 
             <div className="ai-interview-page">
-                <h1 style={{ marginBottom: '8px' }}>
+                <p className="ai-interview-eyebrow">
+                    AI PRACTICE
+                </p>
+
+                <h1 className="ai-interview-heading">
                     AI Mock Interview
                 </h1>
 
-                <p style={{
-                    color: '#c4b5fd',
-                    marginBottom: '24px'
-                }}>
+                <p className="ai-interview-description">
                     Practice interview questions and get feedback on your answers.
                 </p>
 
