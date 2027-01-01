@@ -46,27 +46,45 @@ function ActivityPage() {
 
             <style>{`
                 .activity-page {
+                    width: 100%;
+                    max-width: 1200px;
+                    min-width: 0;
                     min-height: 100vh;
+                    margin: 0 auto;
                     padding: 42px 45px;
+                    box-sizing: border-box;
                     color: #F0EAF7;
+                    overflow-wrap: break-word;
                     background:
                         radial-gradient(circle at 85% 5%, rgba(167,139,250,0.10), transparent 30%),
                         radial-gradient(circle at 10% 80%, rgba(242,139,157,0.07), transparent 28%);
                 }
 
+                .activity-page *,
+                .activity-page *::before,
+                .activity-page *::after {
+                    box-sizing: border-box;
+                }
+
                 .activity-page-header {
                     display: flex;
+                    width: 100%;
+                    min-width: 0;
                     justify-content: space-between;
                     align-items: center;
                     margin-bottom: 30px;
                 }
 
                 .activity-page-header h1 {
+                    display: block;
+                    visibility: visible;
                     margin: 0 0 9px;
                     font-size: 30px;
                     font-weight: 750;
                     letter-spacing: -0.8px;
                     color: #F5EEFF;
+                    line-height: 1.4;
+                    overflow-wrap: break-word;
                 }
 
                 .activity-page-header p {
@@ -77,9 +95,11 @@ function ActivityPage() {
 
                 .activity-filters {
                     display: grid;
-                    grid-template-columns: repeat(3, minmax(130px, 1fr)) auto;
+                    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
                     align-items: end;
                     gap: 16px;
+                    width: 100%;
+                    min-width: 0;
                     padding: 22px;
                     margin-bottom: 25px;
                     border: 1px solid rgba(184,160,232,0.17);
@@ -90,6 +110,7 @@ function ActivityPage() {
 
                 .activity-filters > div {
                     display: flex;
+                    min-width: 0;
                     flex-direction: column;
                     gap: 9px;
                 }
@@ -124,6 +145,7 @@ function ActivityPage() {
                 }
 
                 .activity-filters button {
+                    min-width: 0;
                     height: 43px;
                     padding: 0 17px;
                     border: 1px solid rgba(242,139,157,0.35);
@@ -143,6 +165,8 @@ function ActivityPage() {
                 }
 
                 .activity-list {
+                    width: 100%;
+                    min-width: 0;
                     padding: 25px;
                     border: 1px solid rgba(184,160,232,0.17);
                     border-radius: 18px;
@@ -154,6 +178,7 @@ function ActivityPage() {
                     position: relative;
                     display: flex;
                     gap: 17px;
+                    min-width: 0;
                     padding: 18px 0;
                     border-bottom: 1px solid rgba(184,160,232,0.12);
                 }
@@ -242,7 +267,19 @@ function ActivityPage() {
 
                 @media (max-width: 900px) {
                     .activity-page {
-                        padding: 30px 22px;
+                        max-width: 100%;
+                        padding: 90px 24px 35px;
+                    }
+
+                    .activity-page-header {
+                        display: block;
+                        margin-bottom: 25px;
+                    }
+
+                    .activity-page-header h1 {
+                        display: block;
+                        visibility: visible;
+                        font-size: 27px;
                     }
 
                     .activity-filters {
@@ -252,16 +289,32 @@ function ActivityPage() {
 
                 @media (max-width: 560px) {
                     .activity-page {
-                        padding: 25px 15px;
+                        width: 100%;
+                        padding: 90px 15px 28px;
+                    }
+
+                    .activity-page-header {
+                        display: block;
+                        width: 100%;
+                        margin-bottom: 22px;
                     }
 
                     .activity-page-header h1 {
+                        display: block;
+                        visibility: visible;
                         font-size: 24px;
+                        line-height: 1.4;
+                        margin-bottom: 8px;
+                    }
+
+                    .activity-page-header p {
+                        font-size: 13px;
                     }
 
                     .activity-filters {
-                        grid-template-columns: 1fr;
+                        grid-template-columns: minmax(0, 1fr);
                         padding: 17px;
+                        gap: 14px;
                     }
 
                     .activity-filters button {
@@ -269,12 +322,35 @@ function ActivityPage() {
                     }
 
                     .activity-list {
-                        padding: 18px;
+                        padding: 18px 14px;
                     }
 
                     .activity-heading {
                         align-items: flex-start;
                         flex-direction: column;
+                    }
+
+                    .activity-item {
+                        gap: 12px;
+                    }
+
+                    .activity-changes {
+                        padding: 11px;
+                    }
+                }
+
+                @media (max-width: 360px) {
+                    .activity-page {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                    }
+
+                    .activity-page-header h1 {
+                        font-size: 22px;
+                    }
+
+                    .activity-list {
+                        padding: 15px 11px;
                     }
                 }
             `}</style>

@@ -19,16 +19,13 @@ const AddQuestion = () => {
     const navigate = useNavigate()
 
     const [formData, setFormData] = useState(emptyForm)
-
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
-
     const [draftData, setDraftData] = useState(null)
     const [showDraftBanner, setShowDraftBanner] = useState(false)
     const [draftChecked, setDraftChecked] = useState(false)
     const [draftStatus, setDraftStatus] = useState('')
 
-    // Load an existing draft when the page opens
     useEffect(() => {
         const loadDraft = async () => {
             try {
@@ -48,7 +45,6 @@ const AddQuestion = () => {
         loadDraft()
     }, [])
 
-    // Automatically save the form after 1 second of inactivity
     useEffect(() => {
         if (!draftChecked || showDraftBanner || loading) {
             return
@@ -58,9 +54,7 @@ const AddQuestion = () => {
             value => String(value).trim() !== ''
         )
 
-        if (!hasData) {
-            return
-        }
+        if (!hasData) return
 
         setDraftStatus('saving')
 
@@ -83,13 +77,12 @@ const AddQuestion = () => {
     const handleChange = (e) => {
         const { name, value } = e.target
 
-        setFormData((prev) => ({
+        setFormData(prev => ({
             ...prev,
             [name]: value
         }))
     }
 
-    // Restore the saved form data
     const handleContinueDraft = () => {
         if (draftData) {
             setFormData({
@@ -102,7 +95,6 @@ const AddQuestion = () => {
         setDraftStatus('')
     }
 
-    // Delete the saved draft
     const handleDiscardDraft = async () => {
         try {
             await API.delete('/drafts/add-question')
@@ -145,7 +137,6 @@ const AddQuestion = () => {
                 problemDescription: formData.problemDescription.trim()
             })
 
-            // Delete the draft after the question is successfully saved
             try {
                 await API.delete('/drafts/add-question')
             } catch (draftError) {
@@ -187,23 +178,138 @@ const AddQuestion = () => {
         <>
             <Navbar />
 
-            <div style={{
-                padding: '35px',
-                maxWidth: '850px',
-                margin: '0 auto',
-                color: '#F1ECF8'
-            }}>
-                <h1 style={{
-                    fontSize: '28px',
-                    marginBottom: '8px'
-                }}>
-                    Add New Question
-                </h1>
+            <style>{`
+                .add-question-page {
+                    width: 100%;
+                    max-width: 920px;
+                    min-width: 0;
+                    margin: 0 auto;
+                    padding: 35px;
+                    box-sizing: border-box;
+                    color: #F1ECF8;
+                    overflow-wrap: break-word;
+                }
 
-                <p style={{
-                    color: '#B9ADC9',
-                    marginBottom: '28px'
-                }}>
+                .add-question-page *,
+                .add-question-page *::before,
+                .add-question-page *::after {
+                    box-sizing: border-box;
+                }
+
+                .add-question-page h1 {
+                    font-size: 28px;
+                    line-height: 1.4;
+                    margin: 0 0 8px;
+                    color: #F5EEFF;
+                }
+
+                .add-question-page > p {
+                    color: #B9ADC9;
+                    margin: 0 0 28px;
+                    line-height: 1.6;
+                }
+
+                .add-question-card {
+                    width: 100%;
+                    min-width: 0;
+                    background: #251F33;
+                    border: 1px solid rgba(184,160,232,0.18);
+                    border-radius: 16px;
+                    padding: 28px;
+                }
+
+                .add-question-form {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 22px;
+                    min-width: 0;
+                }
+
+                .add-question-form input,
+                .add-question-form select,
+                .add-question-form textarea {
+                    width: 100%;
+                    max-width: 100%;
+                    min-width: 0;
+                }
+
+                .add-question-actions {
+                    display: flex;
+                    gap: 12px;
+                    flex-wrap: wrap;
+                }
+
+                @media (max-width: 900px) {
+                    .add-question-page {
+                        max-width: 100%;
+                        padding: 90px 24px 35px;
+                    }
+                }
+
+                @media (max-width: 560px) {
+                    .add-question-page {
+                        padding: 90px 16px 28px;
+                    }
+
+                    .add-question-page h1 {
+                        font-size: 24px;
+                    }
+
+                    .add-question-page > p {
+                        font-size: 13px;
+                        margin-bottom: 22px;
+                    }
+
+                    .add-question-card {
+                        padding: 18px 15px;
+                        border-radius: 13px;
+                    }
+
+                    .add-question-form {
+                        gap: 19px;
+                    }
+
+                    .add-question-form label {
+                        font-size: 13px !important;
+                    }
+
+                    .add-question-form input,
+                    .add-question-form select,
+                    .add-question-form textarea {
+                        font-size: 14px;
+                    }
+
+                    .add-question-actions {
+                        flex-direction: column;
+                        width: 100%;
+                    }
+
+                    .add-question-actions button {
+                        width: 100%;
+                        min-height: 46px;
+                    }
+                }
+
+                @media (max-width: 360px) {
+                    .add-question-page {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                    }
+
+                    .add-question-card {
+                        padding: 16px 12px;
+                    }
+
+                    .add-question-page h1 {
+                        font-size: 22px;
+                    }
+                }
+            `}</style>
+
+            <div className="add-question-page">
+                <h1>Add New Question</h1>
+
+                <p>
                     Save a coding question to track your placement preparation.
                 </p>
 
@@ -214,25 +320,13 @@ const AddQuestion = () => {
                     />
                 )}
 
-                <div style={{
-                    background: '#251F33',
-                    border: '1px solid rgba(184,160,232,0.18)',
-                    borderRadius: '16px',
-                    padding: '28px'
-                }}>
+                <div className="add-question-card">
                     <form
                         onSubmit={handleSubmit}
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '22px'
-                        }}
+                        className="add-question-form"
                     >
                         <div>
-                            <label style={labelStyle}>
-                                Question Title *
-                            </label>
-
+                            <label style={labelStyle}>Question Title *</label>
                             <input
                                 type="text"
                                 name="title"
@@ -245,10 +339,7 @@ const AddQuestion = () => {
                         </div>
 
                         <div>
-                            <label style={labelStyle}>
-                                Question Link *
-                            </label>
-
+                            <label style={labelStyle}>Question Link *</label>
                             <input
                                 type="url"
                                 name="link"
@@ -261,10 +352,7 @@ const AddQuestion = () => {
                         </div>
 
                         <div>
-                            <label style={labelStyle}>
-                                Topic *
-                            </label>
-
+                            <label style={labelStyle}>Topic *</label>
                             <input
                                 type="text"
                                 name="topic"
@@ -277,10 +365,7 @@ const AddQuestion = () => {
                         </div>
 
                         <div>
-                            <label style={labelStyle}>
-                                Difficulty *
-                            </label>
-
+                            <label style={labelStyle}>Difficulty *</label>
                             <select
                                 name="difficulty"
                                 value={formData.difficulty}
@@ -299,10 +384,7 @@ const AddQuestion = () => {
                         </div>
 
                         <div>
-                            <label style={labelStyle}>
-                                Problem Description
-                            </label>
-
+                            <label style={labelStyle}>Problem Description</label>
                             <textarea
                                 name="problemDescription"
                                 value={formData.problemDescription}
@@ -321,17 +403,15 @@ const AddQuestion = () => {
                             <p style={{
                                 color: '#A99BBE',
                                 fontSize: '12px',
-                                marginTop: '7px'
+                                marginTop: '7px',
+                                marginBottom: 0
                             }}>
                                 Paste the problem statement so AI Hint can understand the actual question.
                             </p>
                         </div>
 
                         <div>
-                            <label style={labelStyle}>
-                                Notes
-                            </label>
-
+                            <label style={labelStyle}>Notes</label>
                             <textarea
                                 name="notes"
                                 value={formData.notes}
@@ -347,9 +427,7 @@ const AddQuestion = () => {
                             />
                         </div>
 
-                        <div style={{
-                            minHeight: '16px'
-                        }}>
+                        <div style={{ minHeight: '16px' }}>
                             <DraftSavedLabel status={draftStatus} />
                         </div>
 
@@ -366,11 +444,7 @@ const AddQuestion = () => {
                             </div>
                         )}
 
-                        <div style={{
-                            display: 'flex',
-                            gap: '12px',
-                            flexWrap: 'wrap'
-                        }}>
+                        <div className="add-question-actions">
                             <button
                                 type="submit"
                                 disabled={loading}
